@@ -13,6 +13,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes to ana
 - P1: DuckDB raw load and dbt-duckdb models (staging, intermediate, marts) with 39 tests; fixtures from pinned upstream files; CI runs dbt on fixtures.
 - P1: `docs/data-dictionary.md`.
 - P2: `decompose.py`: implied AI postings index, an exact log split of the AI-share change into numerator and denominator effects (year over year and since ChatGPT), ranges from smoothing sensitivity plus an observed revision allowance, and a daily year-over-year series. Tested on synthetic data with known answers.
+- P4: `ai-labor-signal release-assets` and a refresh step that attaches new snapshots to a GitHub Release, plus a baseline release of every manifest version. This implements ADR-0002 decision 4, which had been decided but not yet built.
 - P4: `ai-labor-signal refresh-all` (tested end to end for ok, alert and failure outcomes), the weekly `refresh.yml` workflow (commit, deploy, deduplicated `data-health` issues), `pages.yml` made callable, and ADR-0007.
 - P3: deterministic headline, findings and data-health text (`report.py`); README memo blocks filled by `ai-labor-signal report`; static site (overview, decomposition, countries, method & limits) with table views, built by `ai-labor-signal site`; Pages deploy workflow.
 - P2: decomposition chart (Vega-Lite spec + static SVG), `docs/methodology.md`, and `make analyze` in the pipeline.
