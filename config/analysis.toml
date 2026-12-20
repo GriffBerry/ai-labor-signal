@@ -20,6 +20,8 @@ reference_dates = ["2022-11-30"]
 # Exact display_name values, verified in the US sector file on 2026-12-20.
 names = ["Software Development", "Data & Analytics"]
 variable = "total postings"
+# Focus sectors a country does not publish (found by P1 validation, 2026-12-20; see CHANGELOG).
+not_published = { FR = ["Data & Analytics"] }
 
 [revisions]
 # Set AFTER seeing the release-to-release revision table in docs/recon.md (logged in ADR-0006).
@@ -27,5 +29,7 @@ variable = "total postings"
 ai_share_noise_floor_pp = 0.01
 # Alert when a value dated more than `min_age_days` before the release's last date moves by more than this.
 ai_share_alert_pp = 0.25
+# Added in P1 (2026-12-20): indexes are published to 2 decimals, so any real change is >= 0.01.
+index_noise_floor_points = 0.005
 index_alert_points = 3.0
 min_age_days = 60

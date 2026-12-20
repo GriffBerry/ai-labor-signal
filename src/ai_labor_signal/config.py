@@ -95,6 +95,107 @@ def _parse_source(raw: dict[str, object]) -> Source:
     return Source(countries=tuple(countries), **strings)
 
 
+@dataclass(frozen=True)
+class RevisionSettings:
+    ai_share_noise_floor_pp: float
+    ai_share_alert_pp: float
+    index_noise_floor_points: float
+    index_alert_points: float
+    min_age_days: int
+
+
+@dataclass(frozen=True)
+class AnalysisConfig:
+    base_date: str
+    total_index_column: str
+    total_index_variable: str
+    yoy_lag_days: int
+    endpoint_window_days: int
+    endpoint_window_sensitivity_days: tuple[int, ...]
+    reference_dates: tuple[str, ...]
+    sector_names: tuple[str, ...]
+    sector_variable: str
+    sectors_not_published: dict[str, tuple[str, ...]]
+    revisions: RevisionSettings
+
+    def sectors_for(self, country: str) -> tuple[str, ...]:
+        """Focus sectors a country publishes (config minus its known gaps)."""
+        missing = set(self.sectors_not_published.get(country, ()))
+        return tuple(s for s in self.sector_names if s not in missing)
+
+
+def _not_published(table: dict[str, object], names: tuple[str, ...]) -> dict[str, tuple[str, ...]]:
+    raw = table.get("not_published", {})
+    if not isinstance(raw, dict):
+        raise ConfigError("'not_published' must be a table of country = [sectors]")
+    out: dict[str, tuple[str, ...]] = {}
+    for country, sectors in raw.items():
+        if not _COUNTRY.match(country):
+            raise ConfigError(f"not_published: bad country code {country!r}")
+        if not isinstance(sectors, list) or not all(isinstance(x, str) for x in sectors):
+            raise ConfigError(f"not_published.{country} must be a list of strings")
+        if unknown := set(sectors) - set(names):
+            raise ConfigError(f"not_published.{country} names non-focus sectors: {sorted(unknown)}")
+        out[country] = tuple(sectors)
+    return out
+
+
+def _table(raw: dict[str, object], key: str) -> dict[str, object]:
+    value = raw.get(key)
+    if not isinstance(value, dict):
+        raise ConfigError(f"[{key}] table is required")
+    return value
+
+
+def _get[T](table: dict[str, object], key: str, kind: type[T]) -> T:
+    value = table.get(key)
+    # bool is a subclass of int; never accept it where a number is expected.
+    if isinstance(value, bool) and kind is not bool:
+        raise ConfigError(f"{key!r} must be {kind.__name__}, got bool")
+    if kind is float and isinstance(value, int):
+        value = float(value)
+    if not isinstance(value, kind):
+        raise ConfigError(f"{key!r} must be {kind.__name__}, got {type(value).__name__}")
+    return value
+
+
+def _get_list[T](table: dict[str, object], key: str, kind: type[T]) -> tuple[T, ...]:
+    value = table.get(key)
+    if not isinstance(value, list) or not value or not all(isinstance(v, kind) for v in value):
+        raise ConfigError(f"{key!r} must be a non-empty list of {kind.__name__}")
+    return tuple(value)
+
+
+def load_analysis(path: Path) -> AnalysisConfig:
+    """Read `config/analysis.toml`. Every key is required; missing or mistyped keys fail."""
+    with path.open("rb") as fh:
+        raw = tomllib.load(fh)
+    dec = _table(raw, "decomposition")
+    sec = _table(raw, "sectors")
+    rev = _table(raw, "revisions")
+    names = _get_list(sec, "names", str)
+    revisions = RevisionSettings(
+        ai_share_noise_floor_pp=_get(rev, "ai_share_noise_floor_pp", float),
+        ai_share_alert_pp=_get(rev, "ai_share_alert_pp", float),
+        index_noise_floor_points=_get(rev, "index_noise_floor_points", float),
+        index_alert_points=_get(rev, "index_alert_points", float),
+        min_age_days=_get(rev, "min_age_days", int),
+    )
+    return AnalysisConfig(
+        base_date=_get(dec, "base_date", str),
+        total_index_column=_get(dec, "total_index_column", str),
+        total_index_variable=_get(dec, "total_index_variable", str),
+        yoy_lag_days=_get(dec, "yoy_lag_days", int),
+        endpoint_window_days=_get(dec, "endpoint_window_days", int),
+        endpoint_window_sensitivity_days=_get_list(dec, "endpoint_window_sensitivity_days", int),
+        reference_dates=_get_list(dec, "reference_dates", str),
+        sector_names=names,
+        sector_variable=_get(sec, "variable", str),
+        sectors_not_published=_not_published(sec, names),
+        revisions=revisions,
+    )
+
+
 def load_sources(path: Path) -> SourcesConfig:
     """Read and check a sources TOML file."""
     with path.open("rb") as fh:
