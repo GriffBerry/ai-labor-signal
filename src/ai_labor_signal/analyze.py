@@ -30,8 +30,8 @@ from ai_labor_signal.decompose import decompose, revision_allowance, rolling_yoy
 from ai_labor_signal.growth import growth_around
 from ai_labor_signal.ingest import read_manifest, versions_by_path
 from ai_labor_signal.readme import update_readme
-from ai_labor_signal.report import build_report
-from ai_labor_signal.site import build_site
+from ai_labor_signal.report import build_report, trends_text
+from ai_labor_signal.site import TrendsInputs, build_site
 
 AI_SHARE_PATH = "AI_posting.csv"
 
@@ -110,6 +110,16 @@ def write_report(
 ) -> dict[str, Any]:
     """Report JSON for the site, README blocks, and the README figure, all from one summary."""
     report = build_report(_summary(out_dir), analysis, data_dir)
+    trends = out_dir / "trends_summary.json"
+    if trends.exists():
+        study_path = Path("docs/validation/break_method.json")
+        report["trends"] = trends_text(
+            json.loads(trends.read_text()),
+            pd.read_csv(out_dir / "trends_breaks.csv"),
+            pd.read_csv(out_dir / "trends_growth.csv"),
+            json.loads(study_path.read_text()) if study_path.exists() else None,
+            analysis,
+        )
     (out_dir / "report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
     readme.write_text(update_readme(readme.read_text(), report))
     figure.parent.mkdir(parents=True, exist_ok=True)
@@ -126,9 +136,21 @@ def write_site(
     report = json.loads(report_path.read_text())
     levels = weekly_levels(load_mart(db_path), analysis.base_date)
     reference = f"since_{analysis.reference_dates[0]}"
+    trends = None
+    if "trends" in report and (out_dir / "trends_summary.json").exists():
+        study_path = Path("docs/validation/break_method.json")
+        trends = TrendsInputs(
+            text=report["trends"],
+            summary=json.loads((out_dir / "trends_summary.json").read_text()),
+            breaks=pd.read_csv(out_dir / "trends_breaks.csv"),
+            growth=pd.read_csv(out_dir / "trends_growth.csv"),
+            curves=pd.read_csv(out_dir / "trends_curves.csv"),
+            sigma=pd.read_csv(out_dir / "trends_sigma.csv"),
+            study=json.loads(study_path.read_text()) if study_path.exists() else None,
+        )
     return build_site(
         report, _summary(out_dir), levels, reference, site_dir,
-        static_svg=out_dir / "decomposition_chart.svg",
+        static_svg=out_dir / "decomposition_chart.svg", trends=trends,
     )  # fmt: skip
 
 

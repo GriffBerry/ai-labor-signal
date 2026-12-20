@@ -240,3 +240,128 @@ def build_report(summary: pd.DataFrame, analysis: AnalysisConfig, data_dir: Path
         "findings": findings(summary, analysis),
         "health": health(data_dir, data_through, analysis),
     }
+
+
+def _signed2(x: float) -> str:
+    return f"{x:+.2f}".replace("-", "\u2212")
+
+
+def trends_text(
+    summary: dict[str, Any],
+    breaks: pd.DataFrame,
+    growth: pd.DataFrame,
+    study: dict[str, Any] | None,
+    analysis: AnalysisConfig,
+) -> dict[str, Any]:
+    """Deterministic sentences for the Trends page (Tier 2)."""
+    _, ref_name = _reference(analysis)
+    primary = breaks[breaks["sample"] == "primary"].sort_values("country")
+    sens = breaks[breaks["sample"] == "sensitivity"].set_index("country")
+    n = len(primary)
+    after = primary[primary["weeks_from_reference"] > 0]
+    weeks = primary["weeks_from_reference"]
+    shift = max(
+        abs((pd.Timestamp(sens.loc[c, "break_date"]) - pd.Timestamp(d)).days) // 7
+        for c, d in zip(primary["country"], primary["break_date"], strict=True)
+        if c in sens.index
+    )
+    before = primary[primary["weeks_from_reference"] < 0]
+    if len(after) == n:
+        lead = f"In all {n} countries the AI-share trend bent most after {ref_name}"
+    elif len(before) == n:
+        lead = f"In all {n} countries the AI-share trend bent most before {ref_name}"
+    else:
+        lead = (
+            f"The AI-share trend bent most after {ref_name} in {len(after)} of {n} countries "
+            f"and before it in {len(before)}"
+        )
+    med = int(weeks.median())
+    bends = (
+        f"{lead}, between {primary['break_date'].min()} and {primary['break_date'].max()} "
+        f"(median {abs(med)} weeks {'after' if med >= 0 else 'before'}). Starting the sample in "
+        f"2019 instead of 2021 moves these dates by up to {shift} weeks, so treat them as "
+        "approximate."
+    )
+
+    up = growth[growth["change_low"] > 0]["country"].tolist()
+    down = growth[growth["change_high"] < 0]["country"].tolist()
+    unclear = [c for c in growth["country"] if c not in up and c not in down]
+    k = analysis.growth.point_years
+    parts = []
+    if up:
+        parts.append(f"clearly sped up in {join_names(up)}")
+    if down:
+        parts.append(f"clearly slowed in {join_names(down)}")
+    if unclear:
+        parts.append(f"can't be told apart from no change in {join_names(unclear)}")
+    growth_text = (
+        f"Comparing growth in the AI share over the {k} years after {ref_name} with the {k} "
+        f"years before: it {'; it '.join(parts)}."
+    )
+
+    sig = summary["sigma"]
+    ref_date, latest = summary["reference_date"], summary["latest"]
+    s0, s1 = sig[ref_date], sig[latest]
+    apart = s1["value"] > s0["value"]
+    robust = (s1["low"] > s0["high"]) if apart else (s1["high"] < s0["low"])
+    direction = "grown apart" if apart else "grown more alike"
+    spread = (
+        f"Countries' AI shares have {direction}{'' if robust else ' (not robustly)'}: the spread "
+        f"(SD of ln share) went from {s0['value']:.2f} on {ref_date} to {s1['value']:.2f} on "
+        f"{latest}; dropping any one country leaves it between {s1['low']:.2f} and "
+        f"{s1['high']:.2f}."
+    )
+    b = summary["beta"]
+    if b["low"] < 0 < b["high"] or b["low"] <= 0 <= b["high"]:
+        catch_up = (
+            f"Low-share countries did not reliably catch up: the catch-up slope is "
+            f"{_signed2(b['value'])}, but dropping one country moves it anywhere from "
+            f"{_signed2(b['low'])} to {_signed2(b['high'])}."
+        )
+    else:
+        verb = "caught up" if b["value"] < 0 else "fell further behind"
+        catch_up = (
+            f"Low-share countries {verb}: the catch-up slope is {_signed2(b['value'])} "
+            f"({_signed2(b['low'])} to {_signed2(b['high'])} dropping one country at a time)."
+        )
+
+    tau = summary["kendall_tau"][f"{ref_date}→{latest}"]
+    top = min(summary["ranks"][latest], key=lambda c: summary["ranks"][latest][c])
+    ties = summary["ties_latest"]
+    stability = (
+        "stayed similar" if tau >= 0.6 else ("partly reshuffled" if tau >= 0.2 else "reshuffled")
+    )
+    ranks_text = (
+        f"The country ranking {stability} since {ref_name}: Kendall's tau between the "
+        f"{ref_date} and {latest} rankings is {_signed2(tau)} (1 = same order). "
+        f"{name(top)[0].upper() + name(top)[1:]} now ranks first."
+    )
+    if ties:
+        pairs = "; ".join(f"{name(a)} and {name(b2)}" for a, b2 in ties)
+        many = len(ties) > 1
+        ranks_text += (
+            f" {len(ties)} pair{'s are' if many else ' is'} too close to call given past "
+            f"revisions ({pairs})."
+        )
+
+    method = None
+    if study is not None:
+        nb, br = study["no_break"], study["break"]
+        method = (
+            f"Tested on {study['settings']['series_per_scenario']} synthetic series with known "
+            f"answers, the planned bootstrap claimed a break in {pct(nb['false_break_rate'])} of "
+            f"series that had none (it should be about {pct(nb['expected_rate'])}), and its 90% "
+            f"date intervals covered the true date only {pct(br['date_interval_coverage'])} of the "
+            f"time. When the true trend has one clean bend, the break date itself was off by a "
+            f"median of {br['median_error_weeks']} weeks; real series are less tidy, as the "
+            "sample-start check above shows. So we publish break dates without intervals or "
+            "significance claims."
+        )
+    return {
+        "bends": bends,
+        "growth": growth_text,
+        "spread": spread,
+        "catch_up": catch_up,
+        "ranks": ranks_text,
+        "method": method,
+    }
