@@ -1,9 +1,12 @@
-"""Vega-Lite chart specs built in Python (ADR-0005), rendered to static SVG with vl-convert.
+"""Vega-Lite chart specs built in Python (ADR-0005).
+
+The same builders produce the static README figure (rendered to SVG by vl-convert) and the
+interactive site charts (rendered in the browser by vega-embed), pinned to the same
+Vega-Lite version so the two never drift.
 
 Colors follow the validated reference palette: categorical slot 1 (blue) for AI postings,
 slot 2 (orange) for all postings, primary ink for the total. Orange sits just under 3:1
-contrast on white, so every chart ships with a table twin (the summary CSV; a table view on
-the site).
+contrast on white, so every chart ships with a table twin.
 """
 
 from __future__ import annotations
@@ -15,10 +18,30 @@ import pandas as pd
 NUMERATOR = "AI postings (numerator)"
 DENOMINATOR = "All postings (denominator)"
 TOTAL = "AI share (total)"
+AI_INDEX = "AI postings (implied)"
+ALL_INDEX = "All postings"
 BLUE, ORANGE = "#257de0", "#f47230"
 INK, INK_2, GRID, BASELINE, SURFACE = "#191919", "#666666", "#e7e7e7", "#c2c2c2", "#ffffff"
 FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif'
-VEGA_LITE_SCHEMA = "https://vega.github.io/schema/vega-lite/v5.json"
+VEGA_LITE_VERSION = "6.4"
+VEGA_LITE_SCHEMA = "https://vega.github.io/schema/vega-lite/v6.json"
+SOURCE_LINE = (
+    "Source: Indeed Hiring Lab (CC BY 4.0). Share of Indeed postings, not jobs; "
+    "AI keywords include data-science terms."
+)
+X_TITLE = "Change, log points (100 × Δ ln)"  # noqa: RUF001 - intended symbol
+
+COUNTRY_NAMES = {
+    "AU": "Australia",
+    "CA": "Canada",
+    "DE": "Germany",
+    "FR": "France",
+    "GB": "United Kingdom",
+    "IE": "Ireland",
+    "IT": "Italy",
+    "NL": "Netherlands",
+    "US": "United States",
+}
 
 
 def window_title(row: pd.Series) -> str:
@@ -56,9 +79,28 @@ def decomposition_rows(summary: pd.DataFrame) -> list[dict[str, Any]]:
     return rows
 
 
-def decomposition_spec(summary: pd.DataFrame) -> dict[str, Any]:
-    rows = decomposition_rows(summary)
-    windows = list(dict.fromkeys(r["window_title"] for r in rows))
+def _config() -> dict[str, Any]:
+    return {
+        "font": FONT,
+        "background": SURFACE,
+        "view": {"stroke": None},
+        "axis": {
+            "labelColor": INK_2,
+            "titleColor": INK_2,
+            "gridColor": GRID,
+            "gridWidth": 1,
+            "domainColor": BASELINE,
+            "tickColor": BASELINE,
+            "labelFontSize": 11,
+            "titleFontSize": 11,
+            "titleFontWeight": "normal",
+        },
+        "axisY": {"labelColor": INK, "labelFontSize": 12},
+        "legend": {"labelColor": INK_2, "labelFontSize": 11},
+    }
+
+
+def _panel_layers() -> list[dict[str, Any]]:
     y = {
         "field": "country",
         "type": "nominal",
@@ -69,12 +111,78 @@ def decomposition_spec(summary: pd.DataFrame) -> dict[str, Any]:
     x = {
         "field": "value",
         "type": "quantitative",
-        "title": "Change, log points (100 × Δ ln)",  # noqa: RUF001 - intended symbol
+        "title": X_TITLE,
         "axis": {"grid": True, "tickCount": 6},
         # Pixel padding so markers at the domain edge are never clipped.
         "scale": {"zero": True, "nice": True, "padding": 14},
     }
     bars = {"filter": f"datum.component != '{TOTAL}'"}
+    offset = {"field": "component", "sort": [NUMERATOR, DENOMINATOR]}
+    return [
+        {
+            "transform": [bars],
+            "mark": {"type": "bar", "height": 10, "cornerRadiusEnd": 4},
+            "encoding": {
+                "y": y,
+                "yOffset": offset,
+                "x": x,
+                "color": {
+                    "field": "component",
+                    "type": "nominal",
+                    "scale": {"domain": [NUMERATOR, DENOMINATOR], "range": [BLUE, ORANGE]},
+                    "legend": {"orient": "top", "title": None, "symbolType": "square"},
+                },
+                "tooltip": [
+                    {"field": "country"},
+                    {"field": "component"},
+                    {"field": "value", "title": "log points"},
+                    {"field": "low"},
+                    {"field": "high"},
+                ],
+            },
+        },
+        {
+            "transform": [bars],
+            "mark": {"type": "rule", "color": INK_2, "strokeWidth": 1},
+            "encoding": {
+                "y": y,
+                "yOffset": offset,
+                "x": {"field": "low", "type": "quantitative"},
+                "x2": {"field": "high"},
+            },
+        },
+        {
+            "mark": {"type": "rule", "color": BASELINE, "strokeWidth": 1},
+            "encoding": {"x": {"datum": 0}},
+        },
+        {
+            "transform": [{"filter": f"datum.component == '{TOTAL}'"}],
+            "mark": {
+                "type": "point",
+                "shape": "diamond",
+                "filled": True,
+                "size": 90,
+                "color": INK,
+                "stroke": SURFACE,
+                "strokeWidth": 2,
+            },
+            "encoding": {
+                "y": y,
+                "x": x,
+                "tooltip": [
+                    {"field": "country"},
+                    {"field": "component"},
+                    {"field": "value", "title": "log points"},
+                ],
+            },
+        },
+    ]
+
+
+def decomposition_spec(summary: pd.DataFrame) -> dict[str, Any]:
+    """Static figure: both windows side by side (README)."""
+    rows = decomposition_rows(summary)
+    windows = list(dict.fromkeys(r["window_title"] for r in rows))
     return {
         "$schema": VEGA_LITE_SCHEMA,
         "title": {
@@ -82,8 +190,7 @@ def decomposition_spec(summary: pd.DataFrame) -> dict[str, Any]:
             "subtitle": [
                 "Bars add up to the diamond (change in AI share). Whiskers: range across "
                 "smoothing windows and past data revisions.",
-                "Source: Indeed Hiring Lab (CC BY 4.0). Share of Indeed postings, not jobs; "
-                "AI keywords include data-science terms.",
+                SOURCE_LINE,
             ],
             "anchor": "start",
             "color": INK,
@@ -104,90 +211,99 @@ def decomposition_spec(summary: pd.DataFrame) -> dict[str, Any]:
         "spec": {
             "width": 320,
             "height": 46 * len({r["country"] for r in rows}),
-            "layer": [
-                {
-                    "transform": [bars],
-                    "mark": {"type": "bar", "height": 10, "cornerRadiusEnd": 4},
-                    "encoding": {
-                        "y": y,
-                        "yOffset": {"field": "component", "sort": [NUMERATOR, DENOMINATOR]},
-                        "x": x,
-                        "color": {
-                            "field": "component",
-                            "type": "nominal",
-                            "scale": {"domain": [NUMERATOR, DENOMINATOR], "range": [BLUE, ORANGE]},
-                            "legend": {"orient": "top", "title": None, "symbolType": "square"},
-                        },
-                        "tooltip": [
-                            {"field": "country"},
-                            {"field": "component"},
-                            {"field": "value", "title": "log points"},
-                            {"field": "low"},
-                            {"field": "high"},
-                        ],
-                    },
-                },
-                {
-                    "transform": [bars],
-                    "mark": {"type": "rule", "color": INK_2, "strokeWidth": 1},
-                    "encoding": {
-                        "y": y,
-                        "yOffset": {"field": "component", "sort": [NUMERATOR, DENOMINATOR]},
-                        "x": {"field": "low", "type": "quantitative"},
-                        "x2": {"field": "high"},
-                    },
-                },
-                {
-                    "mark": {"type": "rule", "color": BASELINE, "strokeWidth": 1},
-                    "encoding": {"x": {"datum": 0}},
-                },
-                {
-                    "transform": [{"filter": f"datum.component == '{TOTAL}'"}],
-                    "mark": {
-                        "type": "point",
-                        "shape": "diamond",
-                        "filled": True,
-                        "size": 90,
-                        "color": INK,
-                        "stroke": SURFACE,
-                        "strokeWidth": 2,
-                    },
-                    "encoding": {
-                        "y": y,
-                        "x": x,
-                        "tooltip": [
-                            {"field": "country"},
-                            {"field": "component"},
-                            {"field": "value", "title": "log points"},
-                        ],
-                    },
-                },
-            ],
+            "layer": _panel_layers(),
         },
         "resolve": {"scale": {"x": "independent"}},
-        "config": {
-            "font": FONT,
-            "background": SURFACE,
-            "view": {"stroke": None},
-            "axis": {
-                "labelColor": INK_2,
-                "titleColor": INK_2,
-                "gridColor": GRID,
-                "gridWidth": 1,
-                "domainColor": BASELINE,
-                "tickColor": BASELINE,
-                "labelFontSize": 11,
-                "titleFontSize": 11,
-                "titleFontWeight": "normal",
-            },
-            "axisY": {"labelColor": INK, "labelFontSize": 12},
-            "legend": {"labelColor": INK_2, "labelFontSize": 11},
+        "config": _config(),
+    }
+
+
+def decomposition_panel_spec(summary: pd.DataFrame, window: str) -> dict[str, Any]:
+    """One window at full container width (site; panels stack on phones)."""
+    rows = [r for r in decomposition_rows(summary) if r["window"] == window]
+    if not rows:
+        raise ValueError(f"no rows for window {window!r}")
+    return {
+        "$schema": VEGA_LITE_SCHEMA,
+        "data": {"values": rows},
+        "width": "container",
+        "height": 40 * len({r["country"] for r in rows}),
+        "autosize": {"type": "fit-x", "contains": "padding"},
+        "layer": _panel_layers(),
+        "config": _config(),
+    }
+
+
+def country_levels_spec(
+    levels: pd.DataFrame, country: str, y_domain: tuple[float, float] | None = None
+) -> dict[str, Any]:
+    """Implied AI postings index vs. all postings index (both 100 = 2020-02-01) on a log
+    axis, for one country. On a log axis the gap between the lines tracks the AI share."""
+    c = levels[levels["country"] == country]
+    if c.empty:
+        raise ValueError(f"no rows for country {country!r}")
+    # Wide rows (one per date) folded into long form in the browser: half the bytes.
+    values = [
+        {
+            "date": pd.Timestamp(r["date"]).strftime("%Y-%m-%d"),
+            "ai": round(float(r["implied_ai_index"]), 1),
+            "all": round(float(r["total_index_nsa"]), 1),
+        }
+        for _, r in c.iterrows()
+    ]
+    return {
+        "$schema": VEGA_LITE_SCHEMA,
+        "title": {
+            "text": COUNTRY_NAMES.get(country, country),
+            "anchor": "start",
+            "color": INK,
+            "fontSize": 13,
         },
+        "data": {"values": values},
+        "transform": [
+            {"fold": ["ai", "all"], "as": ["key", "index"]},
+            {
+                "calculate": f"datum.key == 'ai' ? '{AI_INDEX}' : '{ALL_INDEX}'",
+                "as": "series",
+            },
+        ],
+        "width": "container",
+        "height": 170,
+        "autosize": {"type": "fit-x", "contains": "padding"},
+        "mark": {"type": "line", "strokeWidth": 2, "strokeCap": "round", "strokeJoin": "round"},
+        "encoding": {
+            "x": {
+                "field": "date",
+                "type": "temporal",
+                "title": None,
+                "axis": {"grid": False, "tickCount": 4},
+            },
+            "y": {
+                "field": "index",
+                "type": "quantitative",
+                # Small multiples share one y-scale so panels compare honestly.
+                "scale": {"type": "log", **({"domain": list(y_domain)} if y_domain else {})},
+                "title": "Index, 100 = Feb 1, 2020 (log)",
+                "axis": {"grid": True, "tickCount": 4},
+            },
+            "color": {
+                "field": "series",
+                "type": "nominal",
+                "scale": {"domain": [AI_INDEX, ALL_INDEX], "range": [BLUE, ORANGE]},
+                "legend": {"orient": "top", "title": None, "symbolType": "stroke"},
+            },
+            "tooltip": [
+                {"field": "date", "type": "temporal"},
+                {"field": "series"},
+                {"field": "index", "type": "quantitative"},
+            ],
+        },
+        "config": _config(),
     }
 
 
 def render_svg(spec: dict[str, Any]) -> str:
     import vl_convert as vlc  # imported lazily: only needed when rendering
 
-    svg: str = vlc.vegalite_to_svg(spec, vl_version="5.21")
+    svg: str = vlc.vegalite_to_svg(spec, vl_version=VEGA_LITE_VERSION)
     return svg

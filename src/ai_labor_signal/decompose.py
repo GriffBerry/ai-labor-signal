@@ -223,3 +223,29 @@ def rolling_yoy(
         )
         frames.append(frame.dropna(subset=["share_change"]))
     return pd.concat(frames, ignore_index=True)[DAILY_COLUMNS]
+
+
+LEVEL_COLUMNS = ["date", "country", "implied_ai_index", "total_index_nsa"]
+
+
+def weekly_levels(mart: pd.DataFrame, base_date: str) -> pd.DataFrame:
+    """Implied AI index and total index every 7th day from the base date, plus each
+    country's latest day: small enough to embed in a web page."""
+    base = pd.Timestamp(base_date)
+    frames = []
+    for country, cdf in mart.groupby("country", sort=True):
+        ai = implied_ai_index(cdf, base_date)
+        total = _daily(cdf, TOTAL)
+        idx = pd.DatetimeIndex(ai.index)
+        keep = ((idx - base).days % 7 == 0) | (idx == idx.max())
+        frames.append(
+            pd.DataFrame(
+                {
+                    "date": idx[keep],
+                    "country": country,
+                    "implied_ai_index": ai.to_numpy()[keep],
+                    "total_index_nsa": total.reindex(idx[keep]).to_numpy(),
+                }
+            )
+        )
+    return pd.concat(frames, ignore_index=True)[LEVEL_COLUMNS]
