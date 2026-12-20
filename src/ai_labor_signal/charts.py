@@ -307,3 +307,143 @@ def render_svg(spec: dict[str, Any]) -> str:
 
     svg: str = vlc.vegalite_to_svg(spec, vl_version=VEGA_LITE_VERSION)
     return svg
+
+
+def _reference_rule(reference: str, label: str) -> dict[str, Any]:
+    """Dashed 1.5px reference line in secondary ink, labelled (dataviz reference-line spec)."""
+    return {
+        "data": {"values": [{"date": reference, "label": label}]},
+        "layer": [
+            {
+                "mark": {"type": "rule", "color": INK_2, "strokeWidth": 1.5, "strokeDash": [6, 4]},
+                "encoding": {"x": {"field": "date", "type": "temporal"}},
+            },
+            {
+                "mark": {
+                    "type": "text",
+                    "align": "left",
+                    "baseline": "top",
+                    "dx": 4,
+                    "dy": 2,
+                    "color": INK_2,
+                    "fontSize": 10,
+                },
+                "encoding": {
+                    "x": {"field": "date", "type": "temporal"},
+                    "y": {"value": 0},
+                    "text": {"field": "label"},
+                },
+            },
+        ],
+    }
+
+
+def trend_spec(
+    curves: pd.DataFrame,
+    country: str,
+    break_date: str,
+    reference: str,
+    y_domain: tuple[float, float],
+) -> dict[str, Any]:
+    """Weekly AI share (log axis) with the fitted hinge trend, its bend date and ChatGPT."""
+    c = curves[curves["country"] == country]
+    if c.empty:
+        raise ValueError(f"no rows for country {country!r}")
+    values = [
+        {
+            "date": pd.Timestamp(r["date"]).strftime("%Y-%m-%d"),
+            "share": round(float(r["share_pct"]), 3),
+            "trend": round(float(r["trend_pct"]), 3),
+        }
+        for _, r in c.iterrows()
+    ]
+    y = {
+        "type": "quantitative",
+        "scale": {"type": "log", "domain": list(y_domain)},
+        "title": "AI share, % (log)",
+        "axis": {"grid": True, "tickCount": 4},
+    }
+    x = {
+        "field": "date",
+        "type": "temporal",
+        "title": None,
+        "axis": {"grid": False, "tickCount": 4},
+    }
+    return {
+        "$schema": VEGA_LITE_SCHEMA,
+        "title": {
+            "text": f"{COUNTRY_NAMES.get(country, country)} · bent most {break_date}",
+            "anchor": "start",
+            "color": INK,
+            "fontSize": 13,
+        },
+        "data": {"values": values},  # shared by both line layers
+        "width": "container",
+        "height": 170,
+        "autosize": {"type": "fit-x", "contains": "padding"},
+        "layer": [
+            {
+                "mark": {"type": "line", "strokeWidth": 2, "color": BLUE, "strokeCap": "round"},
+                "encoding": {
+                    "x": x,
+                    "y": {"field": "share", **y},
+                    "tooltip": [
+                        {"field": "date", "type": "temporal"},
+                        {"field": "share", "title": "AI share, %"},
+                    ],
+                },
+            },
+            {
+                "mark": {"type": "line", "strokeWidth": 1.5, "color": INK},
+                "encoding": {"x": x, "y": {"field": "trend", **y}},
+            },
+            {
+                "data": {"values": [{"date": break_date}]},
+                "mark": {"type": "rule", "color": INK, "strokeWidth": 1},
+                "encoding": {"x": {"field": "date", "type": "temporal"}},
+            },
+            _reference_rule(reference, "ChatGPT"),
+        ],
+        "config": _config(),
+    }
+
+
+def sigma_spec(sigma: pd.DataFrame, reference: str) -> dict[str, Any]:
+    """Cross-country spread of ln(share) over time (one series, no legend)."""
+    values = [
+        {"date": pd.Timestamp(r["date"]).strftime("%Y-%m-%d"), "sigma": round(float(r["sigma"]), 4)}
+        for _, r in sigma.iterrows()
+    ]
+    return {
+        "$schema": VEGA_LITE_SCHEMA,
+        "width": "container",
+        "height": 220,
+        "autosize": {"type": "fit-x", "contains": "padding"},
+        "layer": [
+            {
+                "data": {"values": values},
+                "mark": {"type": "line", "strokeWidth": 2, "color": BLUE, "strokeCap": "round"},
+                "encoding": {
+                    "x": {
+                        "field": "date",
+                        "type": "temporal",
+                        "title": None,
+                        "axis": {"grid": False},
+                    },
+                    "y": {
+                        "field": "sigma",
+                        "type": "quantitative",
+                        "title": "Spread across countries (SD of ln share)",
+                        "scale": {"zero": True},
+                        "axis": {"grid": True, "tickCount": 5},
+                    },
+                    "tooltip": [
+                        {"field": "date", "type": "temporal"},
+                        {"field": "sigma", "title": "spread"},
+                    ],
+                },
+            },
+            _reference_rule(reference, "ChatGPT"),
+        ],
+        "config": _config(),
+    }

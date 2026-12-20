@@ -1,0 +1,100 @@
+{% extends "base.html.j2" %}
+{% block title %}Trends · ai-labor-signal{% endblock %}
+{% block main %}
+<h1>How the AI-share trend changed</h1>
+<p>Descriptive only: when each country's trend bent, whether growth sped up after ChatGPT's release, whether countries are converging, and how stable the ranking is. Timing is not evidence of cause.</p>
+
+<section aria-labelledby="bends">
+<h2 id="bends">When growth bent</h2>
+<p>{{ trend_text.bends }}</p>
+<p class="legend-note">Blue: weekly AI share. Black: fitted trend with one bend (seasonal swing removed). Solid vertical line: bend date. Dashed line: ChatGPT's release. All panels share one log scale.</p>
+<div class="grid">
+{% for c, spec in trend_specs %}
+<figure class="card">
+  <div class="chart small" data-spec="trend-{{ c.code }}" role="img" aria-label="{{ c.name }}: weekly AI share with fitted trend and bend date. Values in the table below."></div>
+  <script type="application/json" id="trend-{{ c.code }}">{{ spec|safe }}</script>
+</figure>
+{% endfor %}
+</div>
+</section>
+
+<section aria-labelledby="growth">
+<h2 id="growth">Growth before vs. after ChatGPT</h2>
+<p>{{ trend_text.growth }}</p>
+<details class="table-view" open>
+<summary>Table view: bend dates and growth</summary>
+<div class="scroll">
+<table>
+<caption>Growth in ln(share), log points per year. "Before"/"after" are the 2 years on each side of {{ reference }}; ranges in brackets span 1- and 2-year windows and 14/28/56-day endpoints.</caption>
+<thead><tr><th scope="col">Country</th><th scope="col">Bend date</th><th scope="col">Weeks after ChatGPT</th><th scope="col">Bend, 2019 start</th><th scope="col">Trend slope before → after bend</th><th scope="col">Growth before</th><th scope="col">Growth after</th><th scope="col">Change</th></tr></thead>
+<tbody>
+{% for r in trend_rows %}
+<tr><th scope="row">{{ r.name }}</th><td>{{ r.break_date }}</td><td>{{ r.weeks }}</td><td>{{ r.break_2019 }}</td><td>{{ r.slope_before|lp }} → {{ r.slope_after|lp }}</td><td>{{ r.before|lp }} [{{ r.before_low|lp }}, {{ r.before_high|lp }}]</td><td>{{ r.after|lp }} [{{ r.after_low|lp }}, {{ r.after_high|lp }}]</td><td>{{ r.change|lp }} [{{ r.change_low|lp }}, {{ r.change_high|lp }}]</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</details>
+</section>
+
+<section aria-labelledby="converge">
+<h2 id="converge">Have countries converged?</h2>
+<p>{{ trend_text.spread }}</p>
+<figure>
+  <figcaption>Spread of AI shares across the 9 countries (standard deviation of ln share), weekly</figcaption>
+  <div class="chart" data-spec="sigma" role="img" aria-label="Spread of AI shares across countries over time. Values at key dates in the table below."></div>
+  <script type="application/json" id="sigma">{{ sigma_spec|safe }}</script>
+</figure>
+<p>{{ trend_text.catch_up }}</p>
+<details class="table-view">
+<summary>Table view: spread at key dates</summary>
+<div class="scroll">
+<table>
+<caption>Range: min and max after dropping each country in turn.</caption>
+<thead><tr><th scope="col">Date</th><th scope="col">Spread</th><th scope="col">Range</th></tr></thead>
+<tbody>
+{% for d, v in sigma_points.items() %}
+<tr><th scope="row">{{ d }}</th><td>{{ "%.2f"|format(v.value) }}</td><td>{{ "%.2f"|format(v.low) }}–{{ "%.2f"|format(v.high) }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</details>
+</section>
+
+<section aria-labelledby="ranks">
+<h2 id="ranks">How stable is the ranking?</h2>
+<p>{{ trend_text.ranks }}</p>
+<div class="scroll">
+<table>
+<caption>Rank by AI share (1 = highest) and the share itself (28-day geometric mean).</caption>
+<thead><tr><th scope="col">Country</th>{% for a in rank_anchors %}<th scope="col">{{ a }}</th>{% endfor %}</tr></thead>
+<tbody>
+{% for r in rank_rows %}
+<tr><th scope="row">{{ r.name }}</th>{% for rank, share in r.cells %}<td>{{ rank }} · {{ "%.2f"|format(share) }}%</td>{% endfor %}</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</section>
+
+{% if trend_text.method %}
+<section aria-labelledby="checked" class="method-check">
+<h2 id="checked">We checked our method</h2>
+<p>{{ trend_text.method }}</p>
+{% if study %}
+<div class="scroll">
+<table>
+<caption>Synthetic study ({{ study.settings.series_per_scenario }} series per scenario, AR(1) daily noise, sample from {{ study.settings.sample_start }}). Code: <a href="{{ repo_url }}/blob/main/src/ai_labor_signal/validation.py">validation.py</a>.</caption>
+<thead><tr><th scope="col">Check</th><th scope="col">Should be</th><th scope="col">Measured</th></tr></thead>
+<tbody>
+<tr><th scope="row">"Break" claimed when there is none</th><td>{{ "%.0f"|format(100 * study.no_break.expected_rate) }}%</td><td>{{ "%.0f"|format(100 * study.no_break.false_break_rate) }}%</td></tr>
+<tr><th scope="row">90% date interval covers the true date</th><td>{{ "%.0f"|format(100 * study.break.nominal_coverage) }}%</td><td>{{ "%.0f"|format(100 * study.break.date_interval_coverage) }}%</td></tr>
+<tr><th scope="row">Break-date error, one clean bend</th><td>small</td><td>median {{ study.break.median_error_weeks }} wk, 90th pct {{ study.break.p90_error_weeks }} wk</td></tr>
+</tbody>
+</table>
+</div>
+{% endif %}
+</section>
+{% endif %}
+{% endblock %}

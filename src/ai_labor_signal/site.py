@@ -20,6 +20,8 @@ from ai_labor_signal.charts import (
     COUNTRY_NAMES,
     country_levels_spec,
     decomposition_panel_spec,
+    sigma_spec,
+    trend_spec,
     window_title,
 )
 
@@ -48,12 +50,74 @@ SCRIPTS = (
     ),
 )
 
-PAGES = (
+BASE_PAGES = (
     ("index.html", "Overview"),
     ("decomposition.html", "Decomposition"),
     ("countries.html", "Countries"),
     ("methodology.html", "Method & limits"),
 )
+TRENDS_PAGE = ("trends.html", "Trends")
+
+
+@dataclass(frozen=True)
+class TrendsInputs:
+    text: dict[str, Any]
+    summary: dict[str, Any]
+    breaks: pd.DataFrame
+    growth: pd.DataFrame
+    curves: pd.DataFrame
+    sigma: pd.DataFrame
+    study: dict[str, Any] | None
+
+
+def trends_context(t: TrendsInputs) -> dict[str, Any]:
+    reference = t.summary["reference_date"]
+    primary = t.breaks[t.breaks["sample"] == "primary"].set_index("country")
+    sens = t.breaks[t.breaks["sample"] == "sensitivity"].set_index("country")
+    growth = t.growth.set_index("country")
+    both = t.curves[["share_pct", "trend_pct"]]
+    y_domain = (float(both.min().min()) * 0.9, float(both.max().max()) * 1.1)
+    rows, specs = [], []
+    for code in sorted(primary.index):
+        b, g = primary.loc[code], growth.loc[code]
+        rows.append(
+            {
+                "name": COUNTRY_NAMES.get(code, code),
+                "break_date": b["break_date"],
+                "weeks": int(b["weeks_from_reference"]),
+                "break_2019": sens.loc[code, "break_date"] if code in sens.index else "n/a",
+                "slope_before": b["slope_before"],
+                "slope_after": b["slope_after"],
+                **{k: g[k] for k in ("before", "before_low", "before_high", "after",
+                                     "after_low", "after_high", "change", "change_low",
+                                     "change_high")},
+            }
+        )  # fmt: skip
+        spec = trend_spec(t.curves, code, str(b["break_date"]), reference, y_domain)
+        specs.append(({"code": code, "name": COUNTRY_NAMES.get(code, code)}, spec_json(spec)))
+    anchors = list(t.summary["ranks"])
+    rank_rows = [
+        {
+            "name": COUNTRY_NAMES.get(c, c),
+            "cells": [(t.summary["ranks"][a][c], t.summary["shares_pct"][a][c]) for a in anchors],
+        }
+        for c in sorted(
+            t.summary["ranks"][anchors[-1]], key=lambda c: t.summary["ranks"][anchors[-1]][c]
+        )
+    ]
+    return {
+        "trend_text": t.text,
+        "trend_rows": rows,
+        "trend_specs": specs,
+        "sigma_spec": spec_json(sigma_spec(t.sigma, reference)),
+        "sigma_points": t.summary["sigma"],
+        "beta": t.summary["beta"],
+        "rank_anchors": anchors,
+        "rank_rows": rank_rows,
+        "kendall": t.summary["kendall_tau"],
+        "study": t.study,
+        "reference": reference,
+    }
 
 
 def spec_json(spec: dict[str, Any]) -> str:
@@ -112,6 +176,7 @@ def build_site(
     reference_window: str,
     out_dir: Path,
     static_svg: Path | None = None,
+    trends: TrendsInputs | None = None,
 ) -> list[Path]:
     env = _env()
     if out_dir.exists():
@@ -137,10 +202,11 @@ def build_site(
     country_specs = [
         (c, spec_json(country_levels_spec(levels, c["code"], y_domain))) for c in countries
     ]
+    pages = (*BASE_PAGES[:3], TRENDS_PAGE, BASE_PAGES[3]) if trends is not None else BASE_PAGES
     common = {
         "report": report,
         "health": report["health"],
-        "pages": PAGES,
+        "pages": pages,
         "scripts": SCRIPTS,
         "repo_url": REPO_URL,
         "specs": specs,
@@ -150,8 +216,10 @@ def build_site(
         "country_specs": country_specs,
         "data_through": first["end_date"],
     }
+    if trends is not None:
+        common.update(trends_context(trends))
     written = []
-    for filename, _ in PAGES:
+    for filename, _ in pages:
         template = env.get_template(filename + ".j2")
         html = template.render(current=filename, **common)
         path = out_dir / filename
