@@ -1,0 +1,14 @@
+<details class="table-view"{% if open_table %} open{% endif %}>
+<summary>Table view: every value in the charts</summary>
+<div class="scroll">
+<table>
+<caption>Change in log points (100 × Δ ln). Ranges in brackets. Numerator + denominator = share change.</caption>
+<thead><tr><th scope="col">Window</th><th scope="col">Country</th><th scope="col">AI share, start → end</th><th scope="col">Share change</th><th scope="col">AI postings (numerator)</th><th scope="col">All postings (denominator)</th></tr></thead>
+<tbody>
+{% for r in rows %}
+<tr><td>{{ r.window }}</td><th scope="row">{{ r.country }}</th><td>{{ r.share_start_pct|pct2 }} → {{ r.share_end_pct|pct2 }}</td><td>{{ r.share_change|lp }} [{{ r.share_change_low|lp }}, {{ r.share_change_high|lp }}]</td><td>{{ r.numerator_effect|lp }} [{{ r.numerator_low|lp }}, {{ r.numerator_high|lp }}]</td><td>{{ r.denominator_effect|lp }} [{{ r.denominator_low|lp }}, {{ r.denominator_high|lp }}]</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</details>

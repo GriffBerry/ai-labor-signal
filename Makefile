@@ -8,7 +8,7 @@ CLI := uv run ai-labor-signal
 FIXTURE_ARGS := --sources tests/fixtures/sources.toml --input-dir tests/fixtures/upstream \
                 --data-dir build/fixtures --db build/fixtures/warehouse.duckdb
 
-.PHONY: all setup lint format typecheck test check pipeline fetch load build analyze refresh fixtures docs clean
+.PHONY: all setup lint format typecheck test check pipeline fetch load build analyze report site refresh fixtures docs clean
 
 all: setup check pipeline
 
@@ -31,7 +31,7 @@ test:
 
 check: lint typecheck test
 
-pipeline: fetch load build analyze
+pipeline: fetch load build analyze report site
 
 fetch:
 	$(CLI) fetch
@@ -45,11 +45,19 @@ build:
 analyze:
 	$(CLI) analyze
 
+report:
+	$(CLI) report
+
+site:
+	$(CLI) site
+
 refresh:
 	$(CLI) refresh
 	$(CLI) load
 	$(CLI) build
 	$(CLI) analyze
+	$(CLI) report
+	$(CLI) site
 
 fixtures:
 	$(CLI) load $(FIXTURE_ARGS)

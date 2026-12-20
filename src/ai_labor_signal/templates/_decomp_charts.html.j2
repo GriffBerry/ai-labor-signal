@@ -1,0 +1,12 @@
+<p class="legend-note">Blue bar: AI postings (numerator). Orange bar: all postings (denominator); a positive orange bar means the market <em>shrank</em>, which pushes the share up. Black diamond: change in the AI share = blue + orange. Whiskers: range across smoothing windows and past data revisions.</p>
+<figure>
+  <figcaption>{{ titles.since }}</figcaption>
+  <div class="chart" data-spec="spec-since" role="img" aria-label="Decomposition of the AI share change, {{ titles.since }}. Values in the table view."></div>
+</figure>
+<figure>
+  <figcaption>{{ titles.yoy }}</figcaption>
+  <div class="chart" data-spec="spec-yoy" role="img" aria-label="Decomposition of the AI share change, {{ titles.yoy }}. Values in the table view."></div>
+</figure>
+<script type="application/json" id="spec-since">{{ specs.since|safe }}</script>
+<script type="application/json" id="spec-yoy">{{ specs.yoy|safe }}</script>
+<noscript><p>Charts need JavaScript. The table below has every value.</p></noscript>

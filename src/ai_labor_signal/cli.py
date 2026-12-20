@@ -16,13 +16,14 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from ai_labor_signal.analyze import run_analysis
+from ai_labor_signal.analyze import run_analysis, write_report, write_site
 from ai_labor_signal.build import BuildError, dbt_vars, run_dbt
 from ai_labor_signal.config import ConfigError, load_analysis, load_sources
 from ai_labor_signal.decompose import DecompositionError
 from ai_labor_signal.ingest import IngestError, Ingestor, client_from_env
 from ai_labor_signal.load import inputs_from_dir, inputs_from_manifest, load_duckdb, validate_all
 from ai_labor_signal.pipeline import record_revisions
+from ai_labor_signal.readme import ReadmeError
 from ai_labor_signal.validate import ValidationError
 
 EXIT_ERROR = 1
@@ -55,6 +56,13 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("docs", parents=[common], help="dbt docs generate")
     p = sub.add_parser("analyze", parents=[common], help="decomposition + chart")
     p.add_argument("--out", type=Path, default=Path("data/outputs"))
+    p = sub.add_parser("report", parents=[common], help="headline, findings, README blocks")
+    p.add_argument("--out", type=Path, default=Path("data/outputs"))
+    p.add_argument("--readme", type=Path, default=Path("README.md"))
+    p.add_argument("--figure", type=Path, default=Path("docs/img/decomposition.svg"))
+    p = sub.add_parser("site", parents=[common], help="build the static site")
+    p.add_argument("--out", type=Path, default=Path("data/outputs"))
+    p.add_argument("--site-dir", type=Path, default=Path("build/site"))
     return parser
 
 
@@ -118,6 +126,16 @@ def run(args: argparse.Namespace) -> int:
         print(f"wrote {out.summary}, {out.daily}, {out.chart_svg}")
         return 0
 
+    if args.command == "report":
+        report = write_report(args.out, args.data_dir, analysis, args.readme, args.figure)
+        print(report["headline"])
+        return 0
+
+    if args.command == "site":
+        pages = write_site(args.db, args.out, analysis, args.site_dir)
+        print(f"built {len(pages)} page(s) in {args.site_dir}")
+        return 0
+
     variables = dbt_vars(cfg, analysis)
     if args.command == "build":
         run_dbt(["build"], args.dbt_dir, args.db, variables)
@@ -130,6 +148,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         return run(args)
-    except (ConfigError, IngestError, ValidationError, BuildError, DecompositionError) as exc:
+    except (
+        ConfigError,
+        IngestError,
+        ValidationError,
+        BuildError,
+        DecompositionError,
+        ReadmeError,
+        FileNotFoundError,
+    ) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_ERROR

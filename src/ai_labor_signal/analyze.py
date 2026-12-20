@@ -3,16 +3,21 @@
 from __future__ import annotations
 
 import json
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import duckdb
 import pandas as pd
 
 from ai_labor_signal.charts import decomposition_spec, render_svg
 from ai_labor_signal.config import AnalysisConfig
-from ai_labor_signal.decompose import decompose, revision_allowance, rolling_yoy
+from ai_labor_signal.decompose import decompose, revision_allowance, rolling_yoy, weekly_levels
 from ai_labor_signal.ingest import read_manifest, versions_by_path
+from ai_labor_signal.readme import update_readme
+from ai_labor_signal.report import build_report
+from ai_labor_signal.site import build_site
 
 AI_SHARE_PATH = "AI_posting.csv"
 
@@ -76,3 +81,37 @@ def run_analysis(
     outputs.chart_spec.write_text(json.dumps(spec, indent=1) + "\n")
     outputs.chart_svg.write_text(render_svg(spec))
     return outputs
+
+
+def _summary(out_dir: Path) -> pd.DataFrame:
+    path = out_dir / "decomposition_summary.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} missing; run `analyze` first")
+    return pd.read_csv(path, dtype={"start_date": str, "end_date": str})
+
+
+def write_report(
+    out_dir: Path, data_dir: Path, analysis: AnalysisConfig, readme: Path, figure: Path
+) -> dict[str, Any]:
+    """Report JSON for the site, README blocks, and the README figure, all from one summary."""
+    report = build_report(_summary(out_dir), analysis, data_dir)
+    (out_dir / "report.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
+    readme.write_text(update_readme(readme.read_text(), report))
+    figure.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(out_dir / "decomposition_chart.svg", figure)
+    return report
+
+
+def write_site(
+    db_path: Path, out_dir: Path, analysis: AnalysisConfig, site_dir: Path
+) -> list[Path]:
+    report_path = out_dir / "report.json"
+    if not report_path.exists():
+        raise FileNotFoundError(f"{report_path} missing; run `report` first")
+    report = json.loads(report_path.read_text())
+    levels = weekly_levels(load_mart(db_path), analysis.base_date)
+    reference = f"since_{analysis.reference_dates[0]}"
+    return build_site(
+        report, _summary(out_dir), levels, reference, site_dir,
+        static_svg=out_dir / "decomposition_chart.svg",
+    )  # fmt: skip

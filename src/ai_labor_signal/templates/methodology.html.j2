@@ -1,0 +1,26 @@
+{% extends "base.html.j2" %}
+{% block title %}Method &amp; limits · ai-labor-signal{% endblock %}
+{% block main %}
+<h1>Method and limits</h1>
+<h2>How the split works</h2>
+<ol>
+<li><strong>The identity.</strong> AI share = AI postings ÷ all postings, so in logs: change in AI share = change in AI postings − change in all postings. The two parts add up exactly; nothing is left over.</li>
+<li><strong>Implied AI postings.</strong> Indeed doesn't publish AI postings, but share × total postings index is proportional to them. We use the index that is <em>not</em> seasonally adjusted, because the share appears unadjusted too (inferred, not documented by Indeed).</li>
+<li><strong>Seasons.</strong> Comparisons span whole 52-week years, so both ends fall in the same season and on the same weekday. The "since ChatGPT" window starts on the date closest to Nov 30, 2022 that keeps this alignment.</li>
+<li><strong>Smoothing.</strong> Each end point is a 28-day geometric mean, which keeps the identity exact.</li>
+<li><strong>Ranges.</strong> The spread across 14-, 28- and 56-day smoothing, widened by the largest revision Indeed has made to a release's final month. They are a stress test, not a confidence interval.</li>
+</ol>
+<p>All settings were fixed before any result was computed; changes are logged with a reason. Full details: <a href="{{ repo_url }}/blob/main/docs/methodology.md">methodology</a>, <a href="{{ repo_url }}/tree/main/docs/decisions">decision records</a>, <a href="{{ repo_url }}/blob/main/docs/recon.md">source checks</a>.</p>
+<h2>What this can't tell you</h2>
+<ul>
+<li><strong>Postings, not jobs.</strong> This is Indeed postings only: a demand signal from one job site, not hires or employment.</li>
+<li><strong>"AI" includes data roles.</strong> Indeed's keywords include "Machine Learning" and "Data Science", so the metric mixes AI roles with data roles.</li>
+<li><strong>No causal claims.</strong> Timing that lines up with ChatGPT's release is described, not attributed.</li>
+<li><strong>One untested assumption.</strong> The split assumes the share's denominator is the same set of postings as the "total postings" index. Public files can't confirm it.</li>
+<li><strong>Keyword definitions can drift.</strong> If Indeed changes which keywords count as AI, the numerator moves without any change in demand. Canada's share has risen far faster than any other country's; we can't rule this out there.</li>
+<li><strong>Generative AI can't be separated.</strong> Indeed removed its GenAI series in Aug 2025.</li>
+<li><strong>Numbers get revised.</strong> Indeed revises recent months in most releases, sometimes by more than a percentage point. "Live" means refreshed when Indeed publishes (about monthly for the AI share), not real-time.</li>
+</ul>
+<h2>Data health</h2>
+{% include "_health.html.j2" %}
+{% endblock %}

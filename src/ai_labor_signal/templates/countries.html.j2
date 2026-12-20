@@ -1,0 +1,29 @@
+{% extends "base.html.j2" %}
+{% block title %}Countries · ai-labor-signal{% endblock %}
+{% block main %}
+<h1>AI postings vs. all postings, by country</h1>
+<p>Both lines are indexes, 100 on Feb 1, 2020, on a log scale. On a log scale the vertical gap between the lines moves exactly with the AI share: when blue pulls away from orange, the share is rising. The blue line is <em>implied</em> from Indeed's share and total index; Indeed doesn't publish AI postings counts.</p>
+<div class="grid">
+{% for c, spec in country_specs %}
+<figure class="card">
+  <div class="chart small" data-spec="spec-{{ c.code }}" role="img" aria-label="{{ c.name }}: implied AI postings index and all postings index since February 2020. Latest values in the table below."></div>
+  <script type="application/json" id="spec-{{ c.code }}">{{ spec|safe }}</script>
+</figure>
+{% endfor %}
+</div>
+<noscript><p>Charts need JavaScript. The table below has the latest values.</p></noscript>
+<details class="table-view" open>
+<summary>Table view: latest values</summary>
+<div class="scroll">
+<table>
+<caption>Indexes are 100 on 2020-02-01. AI share is the 28-day geometric mean ending on the date shown.</caption>
+<thead><tr><th scope="col">Country</th><th scope="col">Date</th><th scope="col">AI share</th><th scope="col">AI postings index (implied)</th><th scope="col">All postings index</th></tr></thead>
+<tbody>
+{% for c in countries %}
+<tr><th scope="row">{{ c.name }}</th><td>{{ c.date }}</td><td>{{ c.share_end|pct2 if c.share_end is not none else "n/a" }}</td><td>{{ "%.0f"|format(c.ai_index) }}</td><td>{{ "%.0f"|format(c.total_index) }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</details>
+{% endblock %}

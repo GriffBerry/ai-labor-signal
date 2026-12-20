@@ -1,0 +1,32 @@
+{% extends "base.html.j2" %}
+{% block main %}
+<p class="eyebrow">Indeed job postings · {{ report.findings|length }} findings · data through {{ health.data_through }}</p>
+<h1>{{ report.headline }}</h1>
+{% include "_health.html.j2" %}
+<section aria-labelledby="why">
+<h2 id="why">Why this matters</h2>
+<p>The AI share of job postings is AI postings divided by all postings. Tech hiring fell sharply from 2022, so a rising share can mean employers want more AI work, or just that everything else shrank. This site splits each country's change into those two parts, using Indeed's own data.</p>
+</section>
+<section aria-labelledby="findings">
+<h2 id="findings">Three findings</h2>
+<ol class="findings">
+{% for f in report.findings %}<li>{{ f }}</li>
+{% endfor %}
+</ol>
+</section>
+<section aria-labelledby="chart">
+<h2 id="chart">AI postings or all postings?</h2>
+{% include "_decomp_charts.html.j2" %}
+{% set open_table = false %}
+{% include "_decomp_table.html.j2" %}
+</section>
+<section aria-labelledby="limits">
+<h2 id="limits">Read with care</h2>
+<ul>
+<li>These are Indeed postings, not jobs or hires.</li>
+<li>Indeed's "AI" keywords include data-science terms such as "Machine Learning" and "Data Science".</li>
+<li>Descriptive only: timing that lines up with ChatGPT's release is not evidence that ChatGPT caused anything.</li>
+<li>Indeed revises recent months in most releases. See <a href="methodology.html">Method &amp; limits</a>.</li>
+</ul>
+</section>
+{% endblock %}

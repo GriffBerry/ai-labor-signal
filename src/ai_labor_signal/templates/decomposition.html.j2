@@ -1,0 +1,9 @@
+{% extends "base.html.j2" %}
+{% block title %}Decomposition · ai-labor-signal{% endblock %}
+{% block main %}
+<h1>What moved the AI share, by country</h1>
+<p>The change in the AI share splits exactly into a change in AI postings and a change in all postings (in logs, the ratio becomes a difference). Values are log points: 100 × the change in the natural log. For small changes a log point is about 1%; +69 is a doubling.</p>
+{% include "_decomp_charts.html.j2" %}
+{% set open_table = true %}
+{% include "_decomp_table.html.j2" %}
+{% endblock %}

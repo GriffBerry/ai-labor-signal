@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}AI share of job postings: AI demand or a shrinking market?{% endblock %}</title>
+<meta name="description" content="{{ report.headline }}">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">ai-labor-signal</a>
+  <nav aria-label="Pages">
+  {% for file, label in pages %}
+    <a href="{{ file }}"{% if file == current %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+  </nav>
+</header>
+<main>
+{% block main %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <p>Data: <a href="https://github.com/hiring-lab/ai-tracker">Indeed Hiring Lab AI Tracker</a> and <a href="https://github.com/hiring-lab/data">Job Postings Index</a>, licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This project is independent and not affiliated with or endorsed by Indeed.</p>
+  <p>Data through {{ health.data_through }} · last refreshed {{ health.last_refreshed }} (refreshed when Indeed publishes, not real-time) · <a href="{{ repo_url }}">Code and methodology on GitHub</a> (MIT).</p>
+</footer>
+{% block charts %}
+{% for s in scripts %}
+<script src="{{ s.src }}" integrity="{{ s.integrity }}" crossorigin="anonymous"></script>
+{% endfor %}
+<script>
+(function () {
+  var fallback = "The chart could not load. The table on this page has every value.";
+  document.querySelectorAll("[data-spec]").forEach(function (el) {
+    if (typeof vegaEmbed === "undefined") { el.textContent = fallback; return; }
+    var spec = JSON.parse(document.getElementById(el.dataset.spec).textContent);
+    vegaEmbed(el, spec, { actions: false, renderer: "svg" }).catch(function () {
+      el.textContent = fallback;
+    });
+  });
+})();
+</script>
+{% endblock %}
+</body>
+</html>

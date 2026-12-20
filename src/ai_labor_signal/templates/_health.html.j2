@@ -1,0 +1,4 @@
+<p class="badge {{ 'ok' if health.checks_ok else 'fail' }}" role="status">
+  <span aria-hidden="true">{{ '✓' if health.checks_ok else '!' }}</span> {{ health.badge }}
+</p>
+{% if health.revisions %}<p class="note">{{ health.revisions }}</p>{% endif %}
