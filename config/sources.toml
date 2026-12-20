@@ -1,0 +1,31 @@
+# Upstream sources. Every value here was verified on 2026-12-20; see docs/recon.md.
+# Paths are templates: {country} expands to each code in `countries`.
+# Files are downloaded from raw URLs pinned to a commit SHA (ADR-0002), never from a branch tip.
+
+user_agent = "ai-labor-signal/0.1 (+https://github.com/GriffBerry/ai-labor-signal)"
+
+[[sources]]
+name = "ai_share"
+repo = "hiring-lab/ai-tracker"
+branch = "main"
+path = "AI_posting.csv"
+license = "CC-BY-4.0"
+countries = []
+
+[[sources]]
+name = "postings_index"
+repo = "hiring-lab/data"
+branch = "master"
+path = "{country}/aggregate_job_postings_{country}.csv"
+license = "CC-BY-4.0"
+# The 9 countries present in AI_posting.csv. EA and ES have index data but no AI share.
+countries = ["AU", "CA", "DE", "FR", "GB", "IE", "IT", "NL", "US"]
+
+[[sources]]
+name = "sector_index"
+repo = "hiring-lab/data"
+branch = "master"
+path = "{country}/job_postings_by_sector_{country}.csv"
+license = "CC-BY-4.0"
+# Sector files exist only for these 6 (no IE, IT or NL).
+countries = ["AU", "CA", "DE", "FR", "GB", "US"]

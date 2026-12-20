@@ -1,0 +1,31 @@
+# Analysis settings, fixed on 2026-12-20 BEFORE any decomposition result was computed.
+# Any later change must be logged in CHANGELOG.md with the reason.
+
+[decomposition]
+# Index base date used by Hiring Lab (index = 100).
+base_date = "2020-02-01"
+# Raw AI share x NON-seasonally-adjusted total postings index (ADR-0003).
+total_index_column = "indeed_job_postings_index_NSA"
+total_index_variable = "total postings"
+# Year-over-year comparison: 364 days keeps the same weekday, so seasonal factors cancel.
+yoy_lag_days = 364
+# Endpoints are means over this many days, to damp day-to-day noise.
+endpoint_window_days = 28
+# Range = spread of results across these endpoint windows (plus revision vintages, see ADR-0003).
+endpoint_window_sensitivity_days = [14, 28, 56]
+# Fixed reference date: ChatGPT's public release.
+reference_dates = ["2022-11-30"]
+
+[sectors]
+# Exact display_name values, verified in the US sector file on 2026-12-20.
+names = ["Software Development", "Data & Analytics"]
+variable = "total postings"
+
+[revisions]
+# Set AFTER seeing the release-to-release revision table in docs/recon.md (logged in ADR-0006).
+# Changes smaller than this are treated as reprocessing noise (recon median: 0.001 pp).
+ai_share_noise_floor_pp = 0.01
+# Alert when a value dated more than `min_age_days` before the release's last date moves by more than this.
+ai_share_alert_pp = 0.25
+index_alert_points = 3.0
+min_age_days = 60
