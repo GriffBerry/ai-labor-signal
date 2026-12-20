@@ -1,0 +1,51 @@
+name: Pages
+
+# Rebuild the site from the versions pinned in data/manifest.csv and deploy it.
+# The committed README must match what the code produces from those versions:
+# if its numbers are stale, the build fails instead of publishing a mismatch.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DO_NOT_TRACK: "1"
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install (from lockfile)
+        run: uv sync --frozen
+      - name: Rebuild data, analysis, report and site
+        run: make pipeline
+      - name: README numbers match the code
+        run: git diff --exit-code README.md
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
