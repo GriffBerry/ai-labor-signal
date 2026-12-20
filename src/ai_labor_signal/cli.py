@@ -17,6 +17,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from ai_labor_signal.analyze import run_analysis, write_report, write_site
+from ai_labor_signal.automation import Paths, refresh_all, simulated_outcome, write_outcome
 from ai_labor_signal.build import BuildError, dbt_vars, run_dbt
 from ai_labor_signal.config import ConfigError, load_analysis, load_sources
 from ai_labor_signal.decompose import DecompositionError
@@ -60,6 +61,18 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=Path, default=Path("data/outputs"))
     p.add_argument("--readme", type=Path, default=Path("README.md"))
     p.add_argument("--figure", type=Path, default=Path("docs/img/decomposition.svg"))
+    p = sub.add_parser(
+        "refresh-all", parents=[common], help="weekly refresh: every stage, then an outcome file"
+    )
+    p.add_argument("--out", type=Path, default=Path("data/outputs"))
+    p.add_argument("--readme", type=Path, default=Path("README.md"))
+    p.add_argument("--figure", type=Path, default=Path("docs/img/decomposition.svg"))
+    p.add_argument("--site-dir", type=Path, default=Path("build/site"))
+    p.add_argument(
+        "--simulate-failure",
+        action="store_true",
+        help="skip the pipeline and report a fake failure (tests the issue path)",
+    )
     p = sub.add_parser("site", parents=[common], help="build the static site")
     p.add_argument("--out", type=Path, default=Path("data/outputs"))
     p.add_argument("--site-dir", type=Path, default=Path("build/site"))
@@ -125,6 +138,24 @@ def run(args: argparse.Namespace) -> int:
         out = run_analysis(args.db, args.data_dir, analysis, args.out)
         print(f"wrote {out.summary}, {out.daily}, {out.chart_svg}")
         return 0
+
+    if args.command == "refresh-all":
+        if args.simulate_failure:
+            outcome = simulated_outcome()
+        else:
+            client = client_from_env(cfg)
+            try:
+                run_paths = Paths(
+                    args.data_dir, args.db, args.dbt_dir, args.out, args.readme, args.figure,
+                    args.site_dir,
+                )  # fmt: skip
+                outcome = refresh_all(cfg, analysis, run_paths, client)
+            finally:
+                client.close()
+        outcome_path, issue_path = write_outcome(outcome, args.data_dir)
+        print(f"status={outcome.status} stage={outcome.stage}: {outcome.title}")
+        print(f"wrote {outcome_path} and {issue_path}")
+        return 0  # the workflow acts on outcome.json; failures are reported, not raised
 
     if args.command == "report":
         report = write_report(args.out, args.data_dir, analysis, args.readme, args.figure)
