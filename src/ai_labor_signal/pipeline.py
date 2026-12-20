@@ -15,7 +15,7 @@ from ai_labor_signal.revisions import (
     diff_releases,
     spec_for,
 )
-from ai_labor_signal.validate import read_raw
+from ai_labor_signal.validate import ValidationError, read_raw
 
 ALERT_COLUMNS = ["path", "old_sha", "new_sha", "key", "column", "old", "new", "change", "reason"]
 
@@ -23,6 +23,8 @@ ALERT_COLUMNS = ["path", "old_sha", "new_sha", "key", "column", "old", "new", "c
 def parse_for_diff(path: Path, keys: tuple[str, ...], values: tuple[str, ...]) -> pd.DataFrame:
     """Light parse for diffing. Old releases are compared, not re-validated."""
     df = read_raw(path)
+    if missing := [c for c in (*keys, *values) if c not in df.columns]:
+        raise ValidationError(str(path), f"cannot diff revisions: missing columns {missing}")
     df["date"] = pd.to_datetime(df["date"], format="%Y-%m-%d")
     for v in values:
         df[v] = pd.to_numeric(df[v])

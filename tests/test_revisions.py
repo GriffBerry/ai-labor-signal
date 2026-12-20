@@ -138,3 +138,12 @@ def test_append_revision_log_noop(tmp_path: Path) -> None:
     append_revision_log(tmp_path / "log.csv", [row])
     append_revision_log(tmp_path / "log.csv", [row])
     assert len((tmp_path / "log.csv").read_text().splitlines()) == 2
+
+
+def test_diff_of_reshaped_file_is_a_validation_error(tmp_path: Path) -> None:
+    from ai_labor_signal.pipeline import parse_for_diff
+    from ai_labor_signal.validate import ValidationError
+
+    (tmp_path / "f.csv").write_text("date,jobcountry,ai_share\n2026-01-01,US,1.0\n")
+    with pytest.raises(ValidationError, match="missing columns"):
+        parse_for_diff(tmp_path / "f.csv", ("date", "jobcountry"), ("AI_share_postings",))
