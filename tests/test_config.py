@@ -159,3 +159,29 @@ def test_revision_statistic_must_be_max(tmp_path: Path) -> None:
     )
     with pytest.raises(ConfigError, match="only 'max'"):
         load_analysis(p)
+
+
+def test_tier2_settings() -> None:
+    a = load_analysis(REAL_ANALYSIS)
+    assert a.breaks.sample_start == "2021-01-01" and a.breaks.trim == 0.15
+    assert a.breaks.validation.seeds == 100 and a.breaks.validation.block_weeks == 13
+    assert a.growth.years == (1, 2) and a.growth.point_years == 2
+    assert a.convergence_anchor_dates == ("2019-12-31", "2022-11-30")
+    assert a.rank_anchor_dates == ("2019-12-31", "2022-11-30")
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("trim = 0.15", "trim = 0.6", r"breaks\.trim"),
+        ("interval = 0.90", "interval = 1.5", r"breaks\.trim"),
+        ("point_years = 2", "point_years = 3", r"growth\.point_years"),
+    ],
+)
+def test_bad_tier2_settings(tmp_path: Path, old: str, new: str, message: str) -> None:
+    p = tmp_path / "analysis.toml"
+    text = REAL_ANALYSIS.read_text()
+    assert old in text
+    p.write_text(text.replace(old, new))
+    with pytest.raises(ConfigError, match=message):
+        load_analysis(p)

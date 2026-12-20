@@ -105,6 +105,36 @@ class RevisionSettings:
 
 
 @dataclass(frozen=True)
+class ValidationSettings:
+    seeds: int
+    bootstrap_draws: int
+    block_weeks: int
+    interval: float
+    seed: int
+    noise_sd: float
+    noise_ar_daily: float
+    true_break: str
+    slopes_no_break: tuple[float, ...]
+    slopes_break: tuple[float, ...]
+
+
+@dataclass(frozen=True)
+class BreakSettings:
+    sample_start: str
+    sensitivity_sample_starts: tuple[str, ...]
+    frequency_days: int
+    trim: float
+    seasonal_harmonics: int
+    validation: ValidationSettings
+
+
+@dataclass(frozen=True)
+class GrowthSettings:
+    years: tuple[int, ...]
+    point_years: int
+
+
+@dataclass(frozen=True)
 class AnalysisConfig:
     base_date: str
     total_index_column: str
@@ -118,6 +148,10 @@ class AnalysisConfig:
     sectors_not_published: dict[str, tuple[str, ...]]
     revisions: RevisionSettings
     revision_statistic: str
+    breaks: BreakSettings
+    growth: GrowthSettings
+    convergence_anchor_dates: tuple[str, ...]
+    rank_anchor_dates: tuple[str, ...]
 
     def sectors_for(self, country: str) -> tuple[str, ...]:
         """Focus sectors a country publishes (config minus its known gaps)."""
@@ -186,6 +220,38 @@ def load_analysis(path: Path) -> AnalysisConfig:
         index_alert_points=_get(rev, "index_alert_points", float),
         min_age_days=_get(rev, "min_age_days", int),
     )
+    brk = _table(raw, "breaks")
+    val = _table(brk, "validation")
+    validation = ValidationSettings(
+        seeds=_get(val, "seeds", int),
+        bootstrap_draws=_get(val, "bootstrap_draws", int),
+        block_weeks=_get(val, "block_weeks", int),
+        interval=_get(val, "interval", float),
+        seed=_get(val, "seed", int),
+        noise_sd=_get(val, "noise_sd", float),
+        noise_ar_daily=_get(val, "noise_ar_daily", float),
+        true_break=_get(val, "true_break", str),
+        slopes_no_break=_get_list(val, "slopes_no_break", float),
+        slopes_break=_get_list(val, "slopes_break", float),
+    )
+    breaks = BreakSettings(
+        sample_start=_get(brk, "sample_start", str),
+        sensitivity_sample_starts=_get_list(brk, "sensitivity_sample_starts", str),
+        frequency_days=_get(brk, "frequency_days", int),
+        trim=_get(brk, "trim", float),
+        seasonal_harmonics=_get(brk, "seasonal_harmonics", int),
+        validation=validation,
+    )
+    if not 0 < breaks.trim < 0.5 or not 0 < validation.interval < 1:
+        raise ConfigError("breaks.trim must be in (0, 0.5) and validation.interval in (0, 1)")
+    grw = _table(raw, "growth")
+    growth = GrowthSettings(
+        years=_get_list(grw, "years", int), point_years=_get(grw, "point_years", int)
+    )
+    if growth.point_years not in growth.years:
+        raise ConfigError("growth.point_years must be one of growth.years")
+    convergence_anchors = _get_list(_table(raw, "convergence"), "anchor_dates", str)
+    rank_anchors = _get_list(_table(raw, "ranks"), "anchor_dates", str)
     return AnalysisConfig(
         base_date=_get(dec, "base_date", str),
         total_index_column=_get(dec, "total_index_column", str),
@@ -199,6 +265,10 @@ def load_analysis(path: Path) -> AnalysisConfig:
         sectors_not_published=_not_published(sec, names),
         revisions=revisions,
         revision_statistic=revision_statistic,
+        breaks=breaks,
+        growth=growth,
+        convergence_anchor_dates=convergence_anchors,
+        rank_anchor_dates=rank_anchors,
     )
 
 
