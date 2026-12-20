@@ -44,6 +44,10 @@ GitHub API (latest commit per file)
    -> DuckDB raw -> dbt staging -> intermediate -> marts (39 dbt tests)
    -> decomposition in Python (exact log split, ranges) -> templated text + charts
    -> README blocks + static site (GitHub Pages)
+
+Every Monday a GitHub Actions job runs all of the above. If anything fails validation it
+publishes nothing and opens an issue; if old data was revised past the ADR-0006 thresholds
+it publishes and opens an issue.
 ```
 The data are small: ~26k rows of AI share, ~45k rows of country indexes, and ~1.4M rows of sector indexes, of which only 2 sectors are used. That's under 100 MB in all, so the stack is DuckDB and Python on a laptop, with no orchestrator or cloud warehouse ([ADR-0001](docs/decisions/0001-scope-and-stack.md)). Every number in this README is written by `ai-labor-signal report` from tested code. The headline and findings come from fixed templates, never from a language model.
 
@@ -62,6 +66,7 @@ Requires [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 and every dep
 | [0004](docs/decisions/0004-dbt-duckdb.md) | dbt-duckdb for transforms |
 | [0005](docs/decisions/0005-static-site.md) | Plain HTML + pinned Vega-Lite site |
 | [0006](docs/decisions/0006-revision-alerting.md) | Revision alert thresholds |
+| [0007](docs/decisions/0007-refresh-automation.md) | Weekly refresh: validate before publishing, auto-issues |
 
 ## 8. Attribution
 Data: **Indeed Hiring Lab**, [AI Tracker](https://github.com/hiring-lab/ai-tracker) and [Job Postings Index](https://github.com/hiring-lab/data), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This project is independent and not affiliated with or endorsed by Indeed. Code: MIT (see [LICENSE](LICENSE)).
