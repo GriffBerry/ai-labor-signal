@@ -27,7 +27,7 @@ README = """# t
 """
 
 
-def upstream(end: str = "2022-12-31", bump_us_2021: float = 0.0) -> dict[str, bytes]:
+def upstream(end: str = "2025-01-31", bump_us_2021: float = 0.0) -> dict[str, bytes]:
     """Synthetic files with Hiring Lab's exact columns. `bump_us_2021` rewrites old US shares."""
     files: dict[str, bytes] = {}
     ai_frames = []
@@ -37,7 +37,15 @@ def upstream(end: str = "2022-12-31", bump_us_2021: float = 0.0) -> dict[str, by
         share = mart["ai_share_pct"].copy()
         if c == "US" and bump_us_2021:
             share[mart["date"].dt.year == 2021] += bump_us_2021
-        ai_frames.append(pd.DataFrame({"date": d, "jobcountry": c, "AI_share_postings": share}))
+        # Like Indeed's file, the AI share starts in 2019, before the index base date.
+        early = pd.date_range("2019-01-01", "2020-01-31", freq="D")
+        share = pd.concat([pd.Series(float(share.iloc[0]), index=range(len(early))), share])
+        dates = pd.concat([pd.Series(early.strftime("%Y-%m-%d")), d])
+        ai_frames.append(
+            pd.DataFrame(
+                {"date": dates.to_numpy(), "jobcountry": c, "AI_share_postings": share.to_numpy()}
+            )
+        )
         idx = pd.concat(
             pd.DataFrame(
                 {

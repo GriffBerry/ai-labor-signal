@@ -16,8 +16,9 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from ai_labor_signal.analyze import run_analysis, write_report, write_site
+from ai_labor_signal.analyze import run_analysis, run_trends, write_report, write_site
 from ai_labor_signal.automation import Paths, refresh_all, simulated_outcome, write_outcome
+from ai_labor_signal.breaks import BreakError
 from ai_labor_signal.build import BuildError, dbt_vars, run_dbt
 from ai_labor_signal.config import ConfigError, load_analysis, load_sources
 from ai_labor_signal.decompose import DecompositionError
@@ -27,6 +28,7 @@ from ai_labor_signal.pipeline import record_revisions
 from ai_labor_signal.readme import ReadmeError
 from ai_labor_signal.release import build_release, select_rows
 from ai_labor_signal.validate import ValidationError
+from ai_labor_signal.validation import write_study
 
 EXIT_ERROR = 1
 EXIT_REVISION_ALERT = 3
@@ -58,6 +60,12 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("docs", parents=[common], help="dbt docs generate")
     p = sub.add_parser("analyze", parents=[common], help="decomposition + chart")
     p.add_argument("--out", type=Path, default=Path("data/outputs"))
+    p = sub.add_parser("trends", parents=[common], help="break dates, growth, convergence, ranks")
+    p.add_argument("--out", type=Path, default=Path("data/outputs"))
+    p = sub.add_parser(
+        "validate-method", parents=[common], help="synthetic study of the break method"
+    )
+    p.add_argument("--study", type=Path, default=Path("docs/validation/break_method.json"))
     p = sub.add_parser("report", parents=[common], help="headline, findings, README blocks")
     p.add_argument("--out", type=Path, default=Path("data/outputs"))
     p.add_argument("--readme", type=Path, default=Path("README.md"))
@@ -145,6 +153,22 @@ def run(args: argparse.Namespace) -> int:
         print(f"wrote {out.summary}, {out.daily}, {out.chart_svg}")
         return 0
 
+    if args.command == "trends":
+        summary = run_trends(args.db, args.data_dir, analysis, args.out)
+        print(f"trends through {summary['latest']} written to {args.out}")
+        return 0
+
+    if args.command == "validate-method":
+        study = write_study(analysis.breaks, args.study)
+        nb, br = study["no_break"], study["break"]
+        print(
+            f"false-break rate {nb['false_break_rate']:.0%} (expected {nb['expected_rate']:.0%}); "
+            f"date-interval coverage {br['date_interval_coverage']:.0%} "
+            f"(nominal {br['nominal_coverage']:.0%}); median date error "
+            f"{br['median_error_weeks']} weeks"
+        )
+        return 0
+
     if args.command == "refresh-all":
         if args.simulate_failure:
             outcome = simulated_outcome()
@@ -198,6 +222,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         ValidationError,
         BuildError,
         DecompositionError,
+        BreakError,
         ReadmeError,
         FileNotFoundError,
     ) as exc:

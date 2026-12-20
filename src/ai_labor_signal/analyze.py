@@ -2,18 +2,32 @@
 
 from __future__ import annotations
 
+import itertools
 import json
 import shutil
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 import duckdb
+import numpy as np
 import pandas as pd
 
+from ai_labor_signal.breaks import estimate_break, fitted_curve
 from ai_labor_signal.charts import decomposition_spec, render_svg
 from ai_labor_signal.config import AnalysisConfig
+from ai_labor_signal.convergence import (
+    beta,
+    endpoint_levels,
+    kendall_tau_b,
+    ranks,
+    sigma_at,
+    sigma_weekly,
+    statistical_ties,
+)
 from ai_labor_signal.decompose import decompose, revision_allowance, rolling_yoy, weekly_levels
+from ai_labor_signal.growth import growth_around
 from ai_labor_signal.ingest import read_manifest, versions_by_path
 from ai_labor_signal.readme import update_readme
 from ai_labor_signal.report import build_report
@@ -116,3 +130,88 @@ def write_site(
         report, _summary(out_dir), levels, reference, site_dir,
         static_svg=out_dir / "decomposition_chart.svg",
     )  # fmt: skip
+
+
+def load_ai_daily(db_path: Path) -> pd.DataFrame:
+    with duckdb.connect(str(db_path)) as con:
+        df = con.execute(
+            "select date, country, ai_share_pct from mart_ai_share_daily order by country, date"
+        ).df()
+    df["date"] = pd.to_datetime(df["date"])
+    return df
+
+
+def run_trends(
+    db_path: Path, data_dir: Path, analysis: AnalysisConfig, out_dir: Path
+) -> dict[str, Any]:
+    """Tier 2 (P5): break dates, growth around the reference date, convergence, ranks."""
+    daily = load_ai_daily(db_path)
+    brk = analysis.breaks
+    reference = analysis.reference_dates[0]
+    latest = pd.Timestamp(daily.groupby("country")["date"].max().min()).date()
+    days = analysis.endpoint_window_days
+
+    break_rows, curve_frames, growth_rows = [], [], []
+    for country, cdf in daily.groupby("country", sort=True):
+        s = cdf.set_index("date")["ai_share_pct"].astype(float)
+        for i, start in enumerate((brk.sample_start, *brk.sensitivity_sample_starts)):
+            r = estimate_break(str(country), s, brk, start, reference)
+            break_rows.append({"sample": "primary" if i == 0 else "sensitivity", **asdict(r)})
+        curve_frames.append(fitted_curve(s, brk, brk.sample_start).assign(country=country))
+        g = growth_around(
+            str(country), s, reference, analysis.growth.years,
+            analysis.endpoint_window_sensitivity_days, analysis.growth.point_years, days,
+        )  # fmt: skip
+        growth_rows.append(asdict(g))
+
+    sigma = sigma_weekly(daily, str(daily["date"].min().date()), brk.frequency_days)
+    conv_anchors = [*analysis.convergence_anchor_dates, latest.isoformat()]
+    sigma_points = {
+        a: asdict(sigma_at(endpoint_levels(daily, date.fromisoformat(a), days)))
+        for a in conv_anchors
+    }
+    b = beta(
+        endpoint_levels(daily, date.fromisoformat(reference), days),
+        endpoint_levels(daily, latest, days),
+    )
+    rank_anchors = [*analysis.rank_anchor_dates, latest.isoformat()]
+    levels = {a: endpoint_levels(daily, date.fromisoformat(a), days) for a in rank_anchors}
+    rank_table = {a: ranks(v).to_dict() for a, v in levels.items()}
+    countries = sorted(levels[rank_anchors[0]].index)
+    taus = {
+        f"{x}→{y}": kendall_tau_b(
+            [float(levels[x][c]) for c in countries], [float(levels[y][c]) for c in countries]
+        )
+        for x, y in [*itertools.pairwise(rank_anchors), (rank_anchors[0], rank_anchors[-1])]
+    }
+    allowance = revision_allowance(load_vintages(data_dir), days)
+    ties = statistical_ties(levels[rank_anchors[-1]], allowance)
+
+    summary = {
+        "reference_date": reference,
+        "latest": latest.isoformat(),
+        "sigma": sigma_points,
+        "beta": {**asdict(b), "start": reference, "end": latest.isoformat()},
+        "ranks": rank_table,
+        "shares_pct": {
+            a: {c: round(float(np.exp(v[c])), 3) for c in v.index} for a, v in levels.items()
+        },
+        "kendall_tau": taus,
+        "ties_latest": [list(t) for t in ties],
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(break_rows).to_csv(out_dir / "trends_breaks.csv", index=False, float_format="%.6f")
+    pd.DataFrame(growth_rows).to_csv(
+        out_dir / "trends_growth.csv", index=False, float_format="%.6f"
+    )
+    curves = pd.concat(curve_frames, ignore_index=True)
+    curves.assign(date=curves["date"].dt.strftime("%Y-%m-%d")).to_csv(
+        out_dir / "trends_curves.csv", index=False, float_format="%.6f"
+    )
+    sigma.rename_axis("date").reset_index().assign(
+        date=lambda d: d["date"].dt.strftime("%Y-%m-%d")
+    ).to_csv(out_dir / "trends_sigma.csv", index=False, float_format="%.6f")
+    (out_dir / "trends_summary.json").write_text(
+        json.dumps(summary, indent=1, ensure_ascii=False) + "\n"
+    )
+    return summary

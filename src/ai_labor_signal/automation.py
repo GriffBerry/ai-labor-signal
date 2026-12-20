@@ -20,7 +20,8 @@ from typing import Any
 
 import pandas as pd
 
-from ai_labor_signal.analyze import run_analysis, write_report, write_site
+from ai_labor_signal.analyze import run_analysis, run_trends, write_report, write_site
+from ai_labor_signal.breaks import BreakError
 from ai_labor_signal.build import BuildError, dbt_vars, run_dbt
 from ai_labor_signal.config import AnalysisConfig, SourcesConfig
 from ai_labor_signal.decompose import DecompositionError
@@ -38,6 +39,7 @@ EXPECTED_ERRORS = (
     ValidationError,
     BuildError,
     DecompositionError,
+    BreakError,
     ReadmeError,
     FileNotFoundError,
 )
@@ -107,6 +109,8 @@ def refresh_all(
         run_dbt(["build"], paths.dbt_dir, paths.db, dbt_vars(cfg, analysis))
         stage = "analyze"
         run_analysis(paths.db, paths.data_dir, analysis, paths.out_dir)
+        stage = "trends"
+        run_trends(paths.db, paths.data_dir, analysis, paths.out_dir)
         stage = "report"
         write_report(paths.out_dir, paths.data_dir, analysis, paths.readme, paths.figure)
         stage = "site"
