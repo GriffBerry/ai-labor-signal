@@ -1,0 +1,31 @@
+{
+ "settings": {
+  "series_per_scenario": 100,
+  "bootstrap_draws": 199,
+  "block_weeks": 13,
+  "nominal_interval": 0.9,
+  "noise_sd": 0.03,
+  "noise_ar_daily": 0.995,
+  "true_break": "2023-06-01",
+  "sample_start": "2021-01-01",
+  "slopes_no_break": [
+   0.2,
+   0.2
+  ],
+  "slopes_break": [
+   0.05,
+   0.6
+  ]
+ },
+ "no_break": {
+  "false_break_rate": 0.84,
+  "expected_rate": 0.1
+ },
+ "break": {
+  "detection_rate": 1.0,
+  "date_interval_coverage": 0.48,
+  "nominal_coverage": 0.9,
+  "median_error_weeks": 2.1,
+  "p90_error_weeks": 5.1
+ }
+}
