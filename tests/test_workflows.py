@@ -31,7 +31,9 @@ def test_failed_refresh_never_commits_or_deploys() -> None:
     wf = load("refresh.yml")
     s = steps(wf, "refresh")
     assert s["Commit refreshed data and README"]["if"] == "steps.outcome.outputs.status != 'failed'"
-    assert wf["jobs"]["deploy"]["if"] == "needs.refresh.outputs.committed == 'true'"
+    deploy_if = wf["jobs"]["deploy"]["if"]
+    assert deploy_if.startswith("needs.refresh.outputs.committed == 'true'")
+    assert "needs.refresh.outputs.status != 'failed'" in deploy_if  # forced deploys too
     assert "exit 1" in s["Mark the run failed if the refresh failed"]["run"]
 
 
