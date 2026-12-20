@@ -83,3 +83,13 @@ Release-to-release revisions of the AI share (consecutive commits, overlapping d
 - **Canada's AI share is 20.1%** (2026-11-30), up from 3.4% (2024-11-30) and 8.2% (2025-11-30). That's a smooth climb, not a one-day jump. IE is at 15.5% and GB at 10.7%; the US is at 8.1%. This could be real, a keyword-matching artifact (French-language postings? new AI terms?) or a definition change. **Unverified.**
 - **Core assumption, unverified:** the share's denominator is the same posting universe as the index's "total postings". The decomposition depends on it, and public files can't test it.
 - **Smoothing:** the share is described as a 7-day trailing average. Whether that means an average of daily ratios or a ratio of 7-day sums isn't stated. The product of two 7-day averages isn't exactly the 7-day average of the product. Expected error: small. Documented in the methodology.
+
+## Found by P1 validation on the full files (2026-12-20)
+- **France publishes no "Data & Analytics" sector.** It has 34 sectors (others have 45–49), and "Software Development" is present. This is recorded in `config/analysis.toml` → `sectors.not_published`, so validation and dbt tests expect the gap, and any other missing sector still fails.
+- **Negative sector index values** (an index where 100 = the Feb 2020 level), all in *new postings*, all in spring 2020, none in the focus sectors:
+  - AU: Sports (6 days, min −2.61)
+  - FR: Food Preparation & Service (30 days, min −9.43), Human Resources (3 days)
+  - GB: Food Prep (45 days), Hospitality & Tourism (43 days, min −8.64), Sports, Architecture, Customer Service
+  - CA, DE, US: none
+  - Likely a seasonal-adjustment artifact on near-zero lockdown series (unverified). Validation now range-checks only the focus sectors; other sectors must be finite numbers.
+- Sector names were confirmed for all 6 countries with sector data (US was checked in P0; GB, AU, CA, DE and FR now).

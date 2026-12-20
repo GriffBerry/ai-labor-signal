@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/YOUR-USERNAME/ai-labor-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USERNAME/ai-labor-signal/actions/workflows/ci.yml)
 
-> **Status: in progress (phase P0 of Tier 1).** No findings are published yet. This memo fills in as the analysis lands. Every number here will trace to a tested function or dbt model.
+> **Status: in progress (phase P1 of Tier 1 done: pipeline).** No findings are published yet. This memo fills in as the analysis lands. Every number here will trace to a tested function or dbt model.
 
 **The question.** Indeed's AI share of job postings has risen across rich economies. A share has two moving parts: AI postings (the numerator) and all postings (the denominator). Tech hiring fell sharply from 2022, so a rising share could mean employers want more AI work, or just that everything else shrank. This project splits each country's change in AI share into those two effects.
 
@@ -35,7 +35,7 @@ The data are small: ~26k rows of AI share, ~45k rows of country indexes, and ~1.
 ```bash
 make all
 ```
-Requires [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 and every dependency from `uv.lock`.
+Requires [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 and every dependency from `uv.lock`. `make all` runs lint, types and tests, then rebuilds the warehouse from the exact upstream versions pinned in [`data/manifest.csv`](data/manifest.csv), so the same inputs come back every time. `make refresh` pulls the latest releases instead. Data definitions: [docs/data-dictionary.md](docs/data-dictionary.md).
 
 ## 7. Key decisions
 | ADR | Decision |
