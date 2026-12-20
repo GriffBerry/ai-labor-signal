@@ -1,0 +1,8 @@
+ai_labor_signal:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      # Set by `ai-labor-signal build` (absolute path to the warehouse file).
+      path: "{{ env_var('AILS_DUCKDB_PATH') }}"
+      threads: 4

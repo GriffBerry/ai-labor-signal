@@ -1,25 +1,122 @@
-"""Command-line entry point. Later phases add ingest, validate, build and report commands."""
+"""Command-line entry point: `ai-labor-signal <command>`.
+
+refresh   snapshot the latest upstream versions, diff against the previous ones
+backfill  snapshot the last N releases of one source (revision history)
+fetch     re-download exactly the versions in the committed manifest (fresh clone)
+validate  check every input file; write data/reports/validation.json
+load      validate, then load inputs into DuckDB's raw schema
+build     run dbt build (models + tests)
+docs      generate dbt docs (lineage graph) into dbt/target
+"""
 
 from __future__ import annotations
 
 import argparse
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from ai_labor_signal.config import load_sources
+from ai_labor_signal.build import BuildError, dbt_vars, run_dbt
+from ai_labor_signal.config import ConfigError, load_analysis, load_sources
+from ai_labor_signal.ingest import IngestError, Ingestor, client_from_env
+from ai_labor_signal.load import inputs_from_dir, inputs_from_manifest, load_duckdb, validate_all
+from ai_labor_signal.pipeline import record_revisions
+from ai_labor_signal.validate import ValidationError
 
-DEFAULT_SOURCES = Path("config/sources.toml")
+EXIT_ERROR = 1
+EXIT_REVISION_ALERT = 3
+
+
+def _parser() -> argparse.ArgumentParser:
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--sources", type=Path, default=Path("config/sources.toml"))
+    common.add_argument("--analysis", type=Path, default=Path("config/analysis.toml"))
+    common.add_argument("--data-dir", type=Path, default=Path("data"))
+    common.add_argument(
+        "--input-dir", type=Path, default=None, help="read inputs from here (fixtures)"
+    )
+    common.add_argument("--db", type=Path, default=Path("data/warehouse.duckdb"))
+    common.add_argument("--dbt-dir", type=Path, default=Path("dbt"))
+
+    parser = argparse.ArgumentParser(prog="ai-labor-signal")
+    sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("sources", parents=[common], help="list every upstream file")
+    p = sub.add_parser("refresh", parents=[common], help="snapshot latest upstream versions")
+    p.add_argument("--fail-on-alert", action="store_true")
+    p = sub.add_parser("backfill", parents=[common], help="snapshot past releases of a source")
+    p.add_argument("--source", required=True)
+    p.add_argument("--releases", type=int, default=6)
+    sub.add_parser("fetch", parents=[common], help="download the manifest's versions")
+    sub.add_parser("validate", parents=[common], help="validate inputs")
+    sub.add_parser("load", parents=[common], help="validate and load into DuckDB")
+    sub.add_parser("build", parents=[common], help="dbt build")
+    sub.add_parser("docs", parents=[common], help="dbt docs generate")
+    return parser
+
+
+def _print_revisions(rows: Sequence[object], n_alerts: int) -> None:
+    print(f"{len(rows)} file(s) diffed against their previous release; {n_alerts} alert(s)")
+    for r in rows:
+        print(f"  {r}")
+
+
+def run(args: argparse.Namespace) -> int:
+    cfg = load_sources(args.sources)
+    analysis = load_analysis(args.analysis)
+
+    if args.command == "sources":
+        for f in cfg.files():
+            print(f"{f.repo}@{f.branch}:{f.path}")
+        return 0
+
+    if args.command in {"refresh", "backfill", "fetch"}:
+        client = client_from_env(cfg)
+        try:
+            ing = Ingestor(cfg, args.data_dir, client)
+            if args.command == "fetch":
+                paths = ing.fetch_latest()
+                print(f"{len(paths)} snapshot(s) present and verified")
+                return 0
+            changed = (
+                ing.refresh()
+                if args.command == "refresh"
+                else ing.backfill(args.source, args.releases)
+            )
+        finally:
+            client.close()
+        new = [c.current.path for c in changed]
+        print(f"{len(new)} new upstream version(s): {', '.join(new) or 'none'}")
+        rows, alerts = record_revisions(changed, args.data_dir, analysis.revisions)
+        _print_revisions(rows, len(alerts))
+        if args.command == "refresh" and args.fail_on_alert and len(alerts):
+            return EXIT_REVISION_ALERT
+        return 0
+
+    if args.command in {"validate", "load"}:
+        inputs = (
+            inputs_from_dir(cfg, args.input_dir)
+            if args.input_dir
+            else inputs_from_manifest(cfg, args.data_dir)
+        )
+        frames = validate_all(inputs, cfg, analysis, args.data_dir / "reports" / "validation.json")
+        print(f"{len(inputs)} file(s) passed validation")
+        if args.command == "load":
+            counts = load_duckdb(frames, args.db)
+            print("loaded " + ", ".join(f"raw.{k}={v:,}" for k, v in counts.items()))
+        return 0
+
+    variables = dbt_vars(cfg, analysis)
+    if args.command == "build":
+        run_dbt(["build"], args.dbt_dir, args.db, variables)
+    else:
+        run_dbt(["docs", "generate"], args.dbt_dir, args.db, variables)
+    return 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="ai-labor-signal")
-    sub = parser.add_subparsers(dest="command", required=True)
-    p_sources = sub.add_parser("sources", help="list every upstream file the pipeline reads")
-    p_sources.add_argument("--config", type=Path, default=DEFAULT_SOURCES)
-
-    args = parser.parse_args(argv)
-    if args.command == "sources":
-        cfg = load_sources(args.config)
-        for f in cfg.files():
-            print(f"{f.repo}@{f.branch}:{f.path}")
-    return 0
+    args = _parser().parse_args(argv)
+    try:
+        return run(args)
+    except (ConfigError, IngestError, ValidationError, BuildError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ERROR

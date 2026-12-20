@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Validated upstream files loaded by `ai-labor-signal load` (Indeed Hiring Lab, CC BY 4.0).
+    tables:
+      - name: ai_share
+        description: AI_posting.csv. Share of postings with AI keywords, in percent, 7-day trailing average.
+        columns:
+          - {name: date, data_tests: [not_null]}
+          - {name: jobcountry, data_tests: [not_null]}
+          - {name: AI_share_postings, data_tests: [not_null]}
+          - {name: upstream_sha, data_tests: [not_null]}
+      - name: postings_index
+        description: aggregate_job_postings_{CC}.csv for each country, stacked.
+        columns:
+          - {name: date, data_tests: [not_null]}
+          - {name: jobcountry, data_tests: [not_null]}
+          - {name: indeed_job_postings_index_SA, data_tests: [not_null]}
+          - {name: indeed_job_postings_index_NSA, data_tests: [not_null]}
+          - {name: variable, data_tests: [not_null]}
+      - name: sector_index
+        description: job_postings_by_sector_{CC}.csv for each country with sector data, stacked.
+        columns:
+          - {name: date, data_tests: [not_null]}
+          - {name: display_name, data_tests: [not_null]}

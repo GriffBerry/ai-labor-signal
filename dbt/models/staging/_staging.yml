@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: stg_ai_share
+    description: AI share of postings by country and day.
+    data_tests:
+      - unique_combination: {columns: [date, country]}
+    columns:
+      - name: ai_share_pct
+        description: Percent of the country's Indeed postings that contain AI keywords (includes data-science terms).
+        data_tests:
+          - not_null
+          - value_between: {min_value: 0, max_value: 100}
+  - name: stg_postings_index
+    description: Total and new postings indexes by country and day.
+    data_tests:
+      - unique_combination: {columns: [date, country, posting_type]}
+    columns:
+      - name: posting_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['total postings', 'new postings']}
+      - name: index_nsa
+        data_tests: [not_null]
+  - name: stg_sector_index
+    description: Sector postings indexes by country and day.
+    data_tests:
+      - unique_combination: {columns: [date, country, posting_type, sector]}
+    columns:
+      - name: posting_type
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['total postings', 'new postings']}

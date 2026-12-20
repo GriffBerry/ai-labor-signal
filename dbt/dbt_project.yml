@@ -1,0 +1,25 @@
+name: ai_labor_signal
+version: "0.1.0"
+config-version: 2
+profile: ai_labor_signal
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: target
+clean-targets: [target, logs]
+
+flags:
+  send_anonymous_usage_stats: false
+
+# Vars come from config/analysis.toml and config/sources.toml via `ai-labor-signal build`,
+# so settings live in one place. Run dbt through that command, not directly.
+
+models:
+  ai_labor_signal:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

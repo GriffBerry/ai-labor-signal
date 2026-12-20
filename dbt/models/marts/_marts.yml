@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: mart_ai_share_daily
+    description: AI share by country and day since 2019-01-01.
+    data_tests:
+      - unique_combination: {columns: [date, country]}
+  - name: mart_country_daily
+    description: >
+      Decomposition input. AI share (percent, raw) beside the total postings index (NSA and SA,
+      100 = 2020-02-01) for every (date, country) present in both sources.
+    data_tests:
+      - unique_combination: {columns: [date, country]}
+    columns:
+      - name: ai_share_pct
+        data_tests: [not_null, {value_between: {min_value: 0, max_value: 100}}]
+      - name: total_index_nsa
+        data_tests: [not_null, {value_between: {min_value: 0, max_value: 1000}}]
+  - name: mart_sector_daily
+    description: Focus sector indexes (SA) beside the AI share, by country and day.
+    data_tests:
+      - unique_combination: {columns: [date, country, sector]}

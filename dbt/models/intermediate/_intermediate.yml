@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: int_total_postings
+    description: Total postings index (SA and NSA) by country and day.
+    data_tests:
+      - unique_combination: {columns: [date, country]}
+  - name: int_focus_sectors
+    description: Focus sector indexes (Software Development, Data & Analytics) by country and day.
+    data_tests:
+      - unique_combination: {columns: [date, country, sector]}

@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from ai_labor_signal.cli import main
-from ai_labor_signal.config import ConfigError, load_sources
+from ai_labor_signal.config import ConfigError, load_analysis, load_sources
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REAL_CONFIG = REPO_ROOT / "config" / "sources.toml"
@@ -81,7 +81,70 @@ def test_duplicate_source_names(tmp_path: Path) -> None:
 
 
 def test_cli_sources(capsys: pytest.CaptureFixture[str]) -> None:
-    assert main(["sources", "--config", str(REAL_CONFIG)]) == 0
+    assert main(["sources", "--sources", str(REAL_CONFIG)]) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[0] == "hiring-lab/ai-tracker@main:AI_posting.csv"
     assert len(out) == 16
+
+
+REAL_ANALYSIS = REPO_ROOT / "config" / "analysis.toml"
+
+
+def test_real_analysis_config() -> None:
+    a = load_analysis(REAL_ANALYSIS)
+    assert a.total_index_column == "indeed_job_postings_index_NSA"
+    assert a.sector_names == ("Software Development", "Data & Analytics")
+    assert a.revisions.min_age_days == 60
+    assert a.revisions.ai_share_alert_pp == 0.25
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("[sectors]", "[sectorz]", r"\[sectors\] table"),
+        ("min_age_days = 60", 'min_age_days = "60"', "must be int"),
+        ("min_age_days = 60", "min_age_days = true", "got bool"),
+        ("yoy_lag_days = 364", "yoy_lag_days = 364.5", "must be int"),
+        ('reference_dates = ["2022-11-30"]', "reference_dates = []", "non-empty list"),
+    ],
+)
+def test_bad_analysis_config(tmp_path: Path, old: str, new: str, message: str) -> None:
+    text = REAL_ANALYSIS.read_text()
+    assert old in text
+    p = tmp_path / "analysis.toml"
+    p.write_text(text.replace(old, new))
+    with pytest.raises(ConfigError, match=message):
+        load_analysis(p)
+
+
+def test_int_accepted_where_float_expected(tmp_path: Path) -> None:
+    p = tmp_path / "analysis.toml"
+    p.write_text(
+        REAL_ANALYSIS.read_text().replace("index_alert_points = 3.0", "index_alert_points = 3")
+    )
+    assert load_analysis(p).revisions.index_alert_points == 3.0
+
+
+def test_sectors_not_published() -> None:
+    a = load_analysis(REAL_ANALYSIS)
+    assert a.sectors_for("FR") == ("Software Development",)
+    assert a.sectors_for("US") == ("Software Development", "Data & Analytics")
+
+
+@pytest.mark.parametrize(
+    ("value", "message"),
+    [
+        ('{ fr = ["Data & Analytics"] }', "bad country code"),
+        ('{ FR = "Data & Analytics" }', "list of strings"),
+        ('{ FR = ["Accounting"] }', "non-focus sectors"),
+        ('"FR"', "must be a table"),
+    ],
+)
+def test_bad_not_published(tmp_path: Path, value: str, message: str) -> None:
+    text = REAL_ANALYSIS.read_text()
+    old = 'not_published = { FR = ["Data & Analytics"] }'
+    assert old in text
+    p = tmp_path / "analysis.toml"
+    p.write_text(text.replace(old, f"not_published = {value}"))
+    with pytest.raises(ConfigError, match=message):
+        load_analysis(p)
