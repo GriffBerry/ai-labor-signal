@@ -63,6 +63,7 @@ class Outcome:
     revisions: list[dict[str, Any]] = field(default_factory=list)
     alert_rows: int = 0
     simulated: bool = False
+    new_snapshots: list[str] = field(default_factory=list)
 
     @property
     def title(self) -> str:
@@ -82,6 +83,7 @@ def refresh_all(
 ) -> Outcome:
     stage = "refresh"
     new: list[str] = []
+    snapshots: list[str] = []
     revisions: list[RevisionLogRow] = []
     alerts = pd.DataFrame()
     try:
@@ -89,6 +91,7 @@ def refresh_all(
         changed = ing.refresh()
         ing.fetch_history("ai_share")
         new = [f"{c.current.path} @ {c.current.upstream_sha[:7]}" for c in changed]
+        snapshots = [c.current.snapshot for c in changed]
 
         # Validate before diffing: never compare against a file that broke its schema.
         stage = "validate"
@@ -112,7 +115,10 @@ def refresh_all(
         return Outcome("failed", stage, str(exc), new, [asdict(r) for r in revisions], len(alerts))
     status = "alert" if len(alerts) else "ok"
     message = "Refreshed and rebuilt." if new else "No new upstream versions; rebuilt."
-    return Outcome(status, "done", message, new, [asdict(r) for r in revisions], len(alerts))
+    return Outcome(
+        status, "done", message, new, [asdict(r) for r in revisions], len(alerts),
+        new_snapshots=snapshots,
+    )  # fmt: skip
 
 
 def simulated_outcome() -> Outcome:

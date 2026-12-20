@@ -112,6 +112,7 @@ def test_ok_then_alert_then_failure(run, fake_github: FakeGitHub, tmp_path: Path
     first = run()
     assert first["status"] == "ok" and first["stage"] == "done"
     assert len(first["new_versions"]) == 5  # type: ignore[arg-type]
+    assert len(first["new_snapshots"]) == 5  # type: ignore[arg-type]
     assert "Since ChatGPT's release" in readme.read_text()
     assert (tmp_path / "site" / "index.html").exists()
 

@@ -25,6 +25,7 @@ from ai_labor_signal.ingest import IngestError, Ingestor, client_from_env
 from ai_labor_signal.load import inputs_from_dir, inputs_from_manifest, load_duckdb, validate_all
 from ai_labor_signal.pipeline import record_revisions
 from ai_labor_signal.readme import ReadmeError
+from ai_labor_signal.release import build_release, select_rows
 from ai_labor_signal.validate import ValidationError
 
 EXIT_ERROR = 1
@@ -72,6 +73,11 @@ def _parser() -> argparse.ArgumentParser:
         "--simulate-failure",
         action="store_true",
         help="skip the pipeline and report a fake failure (tests the issue path)",
+    )
+    p = sub.add_parser("release-assets", parents=[common], help="package snapshots for a Release")
+    p.add_argument("--release-dir", type=Path, default=Path("build/release"))
+    p.add_argument(
+        "--all", action="store_true", help="every manifest version (default: last refresh only)"
     )
     p = sub.add_parser("site", parents=[common], help="build the static site")
     p.add_argument("--out", type=Path, default=Path("data/outputs"))
@@ -156,6 +162,13 @@ def run(args: argparse.Namespace) -> int:
         print(f"status={outcome.status} stage={outcome.stage}: {outcome.title}")
         print(f"wrote {outcome_path} and {issue_path}")
         return 0  # the workflow acts on outcome.json; failures are reported, not raised
+
+    if args.command == "release-assets":
+        outcome_file: Path | None = None if args.all else args.data_dir / "reports" / "outcome.json"
+        release_rows = select_rows(args.data_dir, outcome_file)
+        assets = build_release(release_rows, args.data_dir, args.release_dir)
+        print(f"{len(assets)} asset(s) in {args.release_dir}")
+        return 0
 
     if args.command == "report":
         report = write_report(args.out, args.data_dir, analysis, args.readme, args.figure)
