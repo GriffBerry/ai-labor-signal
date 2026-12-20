@@ -13,8 +13,17 @@ yoy_lag_days = 364
 endpoint_window_days = 28
 # Range = spread of results across these endpoint windows (plus revision vintages, see ADR-0003).
 endpoint_window_sensitivity_days = [14, 28, 56]
-# Fixed reference date: ChatGPT's public release.
+# Fixed reference date: ChatGPT's public release. The comparison start is the date a whole
+# number of 364-day steps before the latest date that lands closest to it (same weekday,
+# same season as the latest date).
 reference_dates = ["2022-11-30"]
+
+[ranges]
+# Set 2026-12-20, before any decomposition result was computed.
+# Range = (spread across endpoint_window_sensitivity_days) widened by a revision allowance:
+# per country, the largest change any past AI-share release made to the mean of ln(share) over
+# its own last `endpoint_window_days` days when the next release came out. Only "max" is supported.
+revision_statistic = "max"
 
 [sectors]
 # Exact display_name values, verified in the US sector file on 2026-12-20.

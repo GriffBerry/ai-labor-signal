@@ -117,6 +117,7 @@ class AnalysisConfig:
     sector_variable: str
     sectors_not_published: dict[str, tuple[str, ...]]
     revisions: RevisionSettings
+    revision_statistic: str
 
     def sectors_for(self, country: str) -> tuple[str, ...]:
         """Focus sectors a country publishes (config minus its known gaps)."""
@@ -173,6 +174,10 @@ def load_analysis(path: Path) -> AnalysisConfig:
     dec = _table(raw, "decomposition")
     sec = _table(raw, "sectors")
     rev = _table(raw, "revisions")
+    rng = _table(raw, "ranges")
+    revision_statistic = _get(rng, "revision_statistic", str)
+    if revision_statistic != "max":
+        raise ConfigError("ranges.revision_statistic: only 'max' is supported")
     names = _get_list(sec, "names", str)
     revisions = RevisionSettings(
         ai_share_noise_floor_pp=_get(rev, "ai_share_noise_floor_pp", float),
@@ -193,6 +198,7 @@ def load_analysis(path: Path) -> AnalysisConfig:
         sector_variable=_get(sec, "variable", str),
         sectors_not_published=_not_published(sec, names),
         revisions=revisions,
+        revision_statistic=revision_statistic,
     )
 
 

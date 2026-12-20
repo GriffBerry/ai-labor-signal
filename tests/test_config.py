@@ -148,3 +148,14 @@ def test_bad_not_published(tmp_path: Path, value: str, message: str) -> None:
     p.write_text(text.replace(old, f"not_published = {value}"))
     with pytest.raises(ConfigError, match=message):
         load_analysis(p)
+
+
+def test_revision_statistic_must_be_max(tmp_path: Path) -> None:
+    p = tmp_path / "analysis.toml"
+    p.write_text(
+        REAL_ANALYSIS.read_text().replace(
+            'revision_statistic = "max"', 'revision_statistic = "p90"'
+        )
+    )
+    with pytest.raises(ConfigError, match="only 'max'"):
+        load_analysis(p)

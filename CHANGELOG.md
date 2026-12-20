@@ -18,5 +18,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes to ana
 - 2026-12-20 `sectors.not_published = { FR = ["Data & Analytics"] }` added: France doesn't publish that sector (found by validation).
 - 2026-12-20 Sector validation: the 0–1000 range check now applies to focus sectors only. Hiring Lab publishes small negative values for some non-focus sectors in spring 2020 (docs/recon.md). Chosen by Griff from options after validation failed.
 
+- 2026-12-20 `[ranges] revision_statistic = "max"` added and the since-reference anchoring rule documented, both **before any decomposition result was computed**. They pin down how ADR-0003's "spread across revision vintages" is measured.
+
 ### Decisions
 - GenAI vs. classic AI stretch dropped: upstream removed `GenAI_posting.csv` on 2025-08-15.
