@@ -79,7 +79,8 @@ def run_analysis(
         outputs.daily, index=False, float_format="%.6f"
     )
     outputs.chart_spec.write_text(json.dumps(spec, indent=1) + "\n")
-    outputs.chart_svg.write_text(render_svg(spec))
+    svg = render_svg(spec)
+    outputs.chart_svg.write_text(svg if svg.endswith("\n") else svg + "\n")  # POSIX text file
     return outputs
 
 
