@@ -1,0 +1,361 @@
+date,jobcountry,indeed_job_postings_index,variable,display_name
+2020-02-01,US,100,total postings,Accounting
+2020-02-01,US,100,new postings,Accounting
+2020-02-02,US,100.3,total postings,Accounting
+2020-02-02,US,100.6,new postings,Accounting
+2020-02-03,US,100.56,total postings,Accounting
+2020-02-03,US,100.78,new postings,Accounting
+2020-02-04,US,100.57,total postings,Accounting
+2020-02-04,US,100.35,new postings,Accounting
+2020-02-05,US,100.57,total postings,Accounting
+2020-02-05,US,99.57,new postings,Accounting
+2020-02-06,US,100.7,total postings,Accounting
+2020-02-06,US,98.76,new postings,Accounting
+2020-02-07,US,100.69,total postings,Accounting
+2020-02-07,US,97.82,new postings,Accounting
+2020-02-08,US,101.27,total postings,Accounting
+2020-02-08,US,96.78,new postings,Accounting
+2020-02-09,US,101.22,total postings,Accounting
+2020-02-09,US,96.17,new postings,Accounting
+2020-02-10,US,101.25,total postings,Accounting
+2020-02-10,US,96.39,new postings,Accounting
+2020-02-11,US,101.49,total postings,Accounting
+2020-02-11,US,96.78,new postings,Accounting
+2020-02-12,US,101.68,total postings,Accounting
+2020-02-12,US,97.83,new postings,Accounting
+2020-02-13,US,101.72,total postings,Accounting
+2020-02-13,US,98.47,new postings,Accounting
+2020-02-14,US,101.88,total postings,Accounting
+2020-02-14,US,98.9,new postings,Accounting
+2020-02-15,US,101.58,total postings,Accounting
+2020-02-15,US,99.45,new postings,Accounting
+2020-02-16,US,101.67,total postings,Accounting
+2020-02-16,US,100.2,new postings,Accounting
+2020-02-17,US,101.66,total postings,Accounting
+2020-02-17,US,100.14,new postings,Accounting
+2020-02-18,US,101.58,total postings,Accounting
+2020-02-18,US,99.56,new postings,Accounting
+2020-02-19,US,101.57,total postings,Accounting
+2020-02-19,US,98.65,new postings,Accounting
+2020-02-20,US,101.31,total postings,Accounting
+2020-02-20,US,98.28,new postings,Accounting
+2020-02-21,US,100.97,total postings,Accounting
+2020-02-21,US,98.37,new postings,Accounting
+2020-02-22,US,100.7,total postings,Accounting
+2020-02-22,US,98.56,new postings,Accounting
+2020-02-23,US,100.36,total postings,Accounting
+2020-02-23,US,98.44,new postings,Accounting
+2020-02-24,US,100.31,total postings,Accounting
+2020-02-24,US,98.61,new postings,Accounting
+2020-02-25,US,100.09,total postings,Accounting
+2020-02-25,US,100.21,new postings,Accounting
+2020-02-26,US,100.36,total postings,Accounting
+2020-02-26,US,101.64,new postings,Accounting
+2020-02-27,US,100.99,total postings,Accounting
+2020-02-27,US,102.68,new postings,Accounting
+2020-02-28,US,101.67,total postings,Accounting
+2020-02-28,US,103.08,new postings,Accounting
+2020-02-29,US,102.46,total postings,Accounting
+2020-02-29,US,103.47,new postings,Accounting
+2020-03-01,US,103.25,total postings,Accounting
+2020-03-01,US,104.27,new postings,Accounting
+2020-03-02,US,103.72,total postings,Accounting
+2020-03-02,US,104.9,new postings,Accounting
+2020-03-03,US,104.38,total postings,Accounting
+2020-03-03,US,104.01,new postings,Accounting
+2020-03-04,US,104.45,total postings,Accounting
+2020-03-04,US,103,new postings,Accounting
+2020-03-05,US,104.37,total postings,Accounting
+2020-03-05,US,101.9,new postings,Accounting
+2020-03-06,US,104.33,total postings,Accounting
+2020-03-06,US,101.04,new postings,Accounting
+2020-03-07,US,104.23,total postings,Accounting
+2020-03-07,US,99.78,new postings,Accounting
+2020-03-08,US,104.02,total postings,Accounting
+2020-03-08,US,98.16,new postings,Accounting
+2020-03-09,US,103.69,total postings,Accounting
+2020-03-09,US,96.38,new postings,Accounting
+2020-03-10,US,103.34,total postings,Accounting
+2020-03-10,US,95.16,new postings,Accounting
+2020-03-11,US,103.04,total postings,Accounting
+2020-03-11,US,94.7,new postings,Accounting
+2020-03-12,US,102.03,total postings,Accounting
+2020-03-12,US,94.31,new postings,Accounting
+2020-03-13,US,100.94,total postings,Accounting
+2020-03-13,US,93.85,new postings,Accounting
+2020-03-14,US,99.86,total postings,Accounting
+2020-03-14,US,93.12,new postings,Accounting
+2020-03-15,US,98.67,total postings,Accounting
+2020-03-15,US,92.43,new postings,Accounting
+2020-03-16,US,97.7,total postings,Accounting
+2020-03-16,US,92.34,new postings,Accounting
+2020-03-17,US,96.58,total postings,Accounting
+2020-03-17,US,90.65,new postings,Accounting
+2020-03-18,US,95.24,total postings,Accounting
+2020-03-18,US,87.43,new postings,Accounting
+2020-03-19,US,94.28,total postings,Accounting
+2020-03-19,US,82.97,new postings,Accounting
+2020-03-20,US,93.06,total postings,Accounting
+2020-03-20,US,77.6,new postings,Accounting
+2020-03-21,US,91.26,total postings,Accounting
+2020-03-21,US,72,new postings,Accounting
+2020-03-22,US,89.74,total postings,Accounting
+2020-03-22,US,66.24,new postings,Accounting
+2020-03-23,US,88.06,total postings,Accounting
+2020-03-23,US,60.06,new postings,Accounting
+2020-03-24,US,86.51,total postings,Accounting
+2020-03-24,US,56.01,new postings,Accounting
+2020-03-25,US,84.78,total postings,Accounting
+2020-03-25,US,52.49,new postings,Accounting
+2020-03-26,US,83.07,total postings,Accounting
+2020-03-26,US,49.8,new postings,Accounting
+2020-03-27,US,81.05,total postings,Accounting
+2020-03-27,US,47.42,new postings,Accounting
+2020-03-28,US,79.47,total postings,Accounting
+2020-03-28,US,45.77,new postings,Accounting
+2020-03-29,US,77.59,total postings,Accounting
+2020-03-29,US,44.24,new postings,Accounting
+2020-03-30,US,75.79,total postings,Accounting
+2020-03-30,US,42.85,new postings,Accounting
+2020-03-31,US,73.84,total postings,Accounting
+2020-03-31,US,40.75,new postings,Accounting
+2020-02-01,US,100,total postings,Data & Analytics
+2020-02-01,US,100,new postings,Data & Analytics
+2020-02-02,US,99.97,total postings,Data & Analytics
+2020-02-02,US,99.95,new postings,Data & Analytics
+2020-02-03,US,99.84,total postings,Data & Analytics
+2020-02-03,US,99.7,new postings,Data & Analytics
+2020-02-04,US,99.71,total postings,Data & Analytics
+2020-02-04,US,98.29,new postings,Data & Analytics
+2020-02-05,US,99.66,total postings,Data & Analytics
+2020-02-05,US,97.37,new postings,Data & Analytics
+2020-02-06,US,99.61,total postings,Data & Analytics
+2020-02-06,US,97.14,new postings,Data & Analytics
+2020-02-07,US,99.61,total postings,Data & Analytics
+2020-02-07,US,97.65,new postings,Data & Analytics
+2020-02-08,US,99.71,total postings,Data & Analytics
+2020-02-08,US,98.26,new postings,Data & Analytics
+2020-02-09,US,99.73,total postings,Data & Analytics
+2020-02-09,US,99.13,new postings,Data & Analytics
+2020-02-10,US,99.96,total postings,Data & Analytics
+2020-02-10,US,100.72,new postings,Data & Analytics
+2020-02-11,US,100.12,total postings,Data & Analytics
+2020-02-11,US,102.36,new postings,Data & Analytics
+2020-02-12,US,100.17,total postings,Data & Analytics
+2020-02-12,US,103.61,new postings,Data & Analytics
+2020-02-13,US,100.19,total postings,Data & Analytics
+2020-02-13,US,104.07,new postings,Data & Analytics
+2020-02-14,US,100.13,total postings,Data & Analytics
+2020-02-14,US,103.33,new postings,Data & Analytics
+2020-02-15,US,99.98,total postings,Data & Analytics
+2020-02-15,US,102.65,new postings,Data & Analytics
+2020-02-16,US,100.03,total postings,Data & Analytics
+2020-02-16,US,102.27,new postings,Data & Analytics
+2020-02-17,US,100,total postings,Data & Analytics
+2020-02-17,US,101.46,new postings,Data & Analytics
+2020-02-18,US,99.8,total postings,Data & Analytics
+2020-02-18,US,99.9,new postings,Data & Analytics
+2020-02-19,US,99.74,total postings,Data & Analytics
+2020-02-19,US,98.65,new postings,Data & Analytics
+2020-02-20,US,99.72,total postings,Data & Analytics
+2020-02-20,US,97.82,new postings,Data & Analytics
+2020-02-21,US,99.68,total postings,Data & Analytics
+2020-02-21,US,98.03,new postings,Data & Analytics
+2020-02-22,US,99.53,total postings,Data & Analytics
+2020-02-22,US,98.42,new postings,Data & Analytics
+2020-02-23,US,99.5,total postings,Data & Analytics
+2020-02-23,US,98.25,new postings,Data & Analytics
+2020-02-24,US,99.41,total postings,Data & Analytics
+2020-02-24,US,98.03,new postings,Data & Analytics
+2020-02-25,US,99.59,total postings,Data & Analytics
+2020-02-25,US,99.71,new postings,Data & Analytics
+2020-02-26,US,99.65,total postings,Data & Analytics
+2020-02-26,US,100.99,new postings,Data & Analytics
+2020-02-27,US,99.78,total postings,Data & Analytics
+2020-02-27,US,102.06,new postings,Data & Analytics
+2020-02-28,US,99.93,total postings,Data & Analytics
+2020-02-28,US,102.36,new postings,Data & Analytics
+2020-02-29,US,100.21,total postings,Data & Analytics
+2020-02-29,US,102.79,new postings,Data & Analytics
+2020-03-01,US,100.35,total postings,Data & Analytics
+2020-03-01,US,103.57,new postings,Data & Analytics
+2020-03-02,US,100.58,total postings,Data & Analytics
+2020-03-02,US,104.32,new postings,Data & Analytics
+2020-03-03,US,100.7,total postings,Data & Analytics
+2020-03-03,US,103.88,new postings,Data & Analytics
+2020-03-04,US,100.73,total postings,Data & Analytics
+2020-03-04,US,102.9,new postings,Data & Analytics
+2020-03-05,US,100.66,total postings,Data & Analytics
+2020-03-05,US,101.98,new postings,Data & Analytics
+2020-03-06,US,100.67,total postings,Data & Analytics
+2020-03-06,US,101.23,new postings,Data & Analytics
+2020-03-07,US,100.62,total postings,Data & Analytics
+2020-03-07,US,100.27,new postings,Data & Analytics
+2020-03-08,US,100.47,total postings,Data & Analytics
+2020-03-08,US,99.13,new postings,Data & Analytics
+2020-03-09,US,100.23,total postings,Data & Analytics
+2020-03-09,US,98.15,new postings,Data & Analytics
+2020-03-10,US,100.07,total postings,Data & Analytics
+2020-03-10,US,97.54,new postings,Data & Analytics
+2020-03-11,US,99.93,total postings,Data & Analytics
+2020-03-11,US,97.63,new postings,Data & Analytics
+2020-03-12,US,99.83,total postings,Data & Analytics
+2020-03-12,US,97.95,new postings,Data & Analytics
+2020-03-13,US,99.62,total postings,Data & Analytics
+2020-03-13,US,97.58,new postings,Data & Analytics
+2020-03-14,US,99.53,total postings,Data & Analytics
+2020-03-14,US,97.11,new postings,Data & Analytics
+2020-03-15,US,99.39,total postings,Data & Analytics
+2020-03-15,US,96.41,new postings,Data & Analytics
+2020-03-16,US,99.36,total postings,Data & Analytics
+2020-03-16,US,95.82,new postings,Data & Analytics
+2020-03-17,US,99.09,total postings,Data & Analytics
+2020-03-17,US,93.79,new postings,Data & Analytics
+2020-03-18,US,98.79,total postings,Data & Analytics
+2020-03-18,US,90.65,new postings,Data & Analytics
+2020-03-19,US,98.28,total postings,Data & Analytics
+2020-03-19,US,86.53,new postings,Data & Analytics
+2020-03-20,US,97.63,total postings,Data & Analytics
+2020-03-20,US,82.65,new postings,Data & Analytics
+2020-03-21,US,96.47,total postings,Data & Analytics
+2020-03-21,US,78.16,new postings,Data & Analytics
+2020-03-22,US,95.56,total postings,Data & Analytics
+2020-03-22,US,73.99,new postings,Data & Analytics
+2020-03-23,US,94.49,total postings,Data & Analytics
+2020-03-23,US,69.64,new postings,Data & Analytics
+2020-03-24,US,93.46,total postings,Data & Analytics
+2020-03-24,US,66.91,new postings,Data & Analytics
+2020-03-25,US,92.23,total postings,Data & Analytics
+2020-03-25,US,65.17,new postings,Data & Analytics
+2020-03-26,US,90.81,total postings,Data & Analytics
+2020-03-26,US,63.51,new postings,Data & Analytics
+2020-03-27,US,89.09,total postings,Data & Analytics
+2020-03-27,US,61.31,new postings,Data & Analytics
+2020-03-28,US,87.64,total postings,Data & Analytics
+2020-03-28,US,59.39,new postings,Data & Analytics
+2020-03-29,US,85.96,total postings,Data & Analytics
+2020-03-29,US,57.1,new postings,Data & Analytics
+2020-03-30,US,84.37,total postings,Data & Analytics
+2020-03-30,US,55.27,new postings,Data & Analytics
+2020-03-31,US,82.75,total postings,Data & Analytics
+2020-03-31,US,52.91,new postings,Data & Analytics
+2020-02-01,US,100,total postings,Software Development
+2020-02-01,US,100,new postings,Software Development
+2020-02-02,US,99.84,total postings,Software Development
+2020-02-02,US,100.5,new postings,Software Development
+2020-02-03,US,99.73,total postings,Software Development
+2020-02-03,US,101.1,new postings,Software Development
+2020-02-04,US,99.55,total postings,Software Development
+2020-02-04,US,100.93,new postings,Software Development
+2020-02-05,US,99.46,total postings,Software Development
+2020-02-05,US,101.17,new postings,Software Development
+2020-02-06,US,99.46,total postings,Software Development
+2020-02-06,US,101.72,new postings,Software Development
+2020-02-07,US,99.44,total postings,Software Development
+2020-02-07,US,102.53,new postings,Software Development
+2020-02-08,US,99.51,total postings,Software Development
+2020-02-08,US,103.23,new postings,Software Development
+2020-02-09,US,99.54,total postings,Software Development
+2020-02-09,US,103.42,new postings,Software Development
+2020-02-10,US,99.61,total postings,Software Development
+2020-02-10,US,103.91,new postings,Software Development
+2020-02-11,US,99.65,total postings,Software Development
+2020-02-11,US,104.2,new postings,Software Development
+2020-02-12,US,99.65,total postings,Software Development
+2020-02-12,US,104.78,new postings,Software Development
+2020-02-13,US,99.61,total postings,Software Development
+2020-02-13,US,104.94,new postings,Software Development
+2020-02-14,US,99.62,total postings,Software Development
+2020-02-14,US,104.66,new postings,Software Development
+2020-02-15,US,99.6,total postings,Software Development
+2020-02-15,US,104.52,new postings,Software Development
+2020-02-16,US,99.69,total postings,Software Development
+2020-02-16,US,105.24,new postings,Software Development
+2020-02-17,US,99.71,total postings,Software Development
+2020-02-17,US,105.78,new postings,Software Development
+2020-02-18,US,99.68,total postings,Software Development
+2020-02-18,US,105.87,new postings,Software Development
+2020-02-19,US,99.68,total postings,Software Development
+2020-02-19,US,105.56,new postings,Software Development
+2020-02-20,US,99.73,total postings,Software Development
+2020-02-20,US,105.41,new postings,Software Development
+2020-02-21,US,99.74,total postings,Software Development
+2020-02-21,US,105.94,new postings,Software Development
+2020-02-22,US,99.59,total postings,Software Development
+2020-02-22,US,106.07,new postings,Software Development
+2020-02-23,US,99.58,total postings,Software Development
+2020-02-23,US,105.82,new postings,Software Development
+2020-02-24,US,99.54,total postings,Software Development
+2020-02-24,US,105.49,new postings,Software Development
+2020-02-25,US,99.63,total postings,Software Development
+2020-02-25,US,106.57,new postings,Software Development
+2020-02-26,US,99.65,total postings,Software Development
+2020-02-26,US,107.29,new postings,Software Development
+2020-02-27,US,99.65,total postings,Software Development
+2020-02-27,US,108.07,new postings,Software Development
+2020-02-28,US,99.71,total postings,Software Development
+2020-02-28,US,108.37,new postings,Software Development
+2020-02-29,US,99.97,total postings,Software Development
+2020-02-29,US,109.34,new postings,Software Development
+2020-03-01,US,100.09,total postings,Software Development
+2020-03-01,US,110.39,new postings,Software Development
+2020-03-02,US,100.28,total postings,Software Development
+2020-03-02,US,111.61,new postings,Software Development
+2020-03-03,US,100.42,total postings,Software Development
+2020-03-03,US,112.22,new postings,Software Development
+2020-03-04,US,100.55,total postings,Software Development
+2020-03-04,US,113.2,new postings,Software Development
+2020-03-05,US,100.63,total postings,Software Development
+2020-03-05,US,114,new postings,Software Development
+2020-03-06,US,100.76,total postings,Software Development
+2020-03-06,US,114.54,new postings,Software Development
+2020-03-07,US,100.78,total postings,Software Development
+2020-03-07,US,114.38,new postings,Software Development
+2020-03-08,US,100.69,total postings,Software Development
+2020-03-08,US,113.97,new postings,Software Development
+2020-03-09,US,100.51,total postings,Software Development
+2020-03-09,US,113.19,new postings,Software Development
+2020-03-10,US,100.46,total postings,Software Development
+2020-03-10,US,112.12,new postings,Software Development
+2020-03-11,US,100.38,total postings,Software Development
+2020-03-11,US,110.92,new postings,Software Development
+2020-03-12,US,100.37,total postings,Software Development
+2020-03-12,US,109.61,new postings,Software Development
+2020-03-13,US,100.23,total postings,Software Development
+2020-03-13,US,108.39,new postings,Software Development
+2020-03-14,US,100.22,total postings,Software Development
+2020-03-14,US,107.08,new postings,Software Development
+2020-03-15,US,100.18,total postings,Software Development
+2020-03-15,US,105.77,new postings,Software Development
+2020-03-16,US,100.26,total postings,Software Development
+2020-03-16,US,105.09,new postings,Software Development
+2020-03-17,US,100.11,total postings,Software Development
+2020-03-17,US,103.54,new postings,Software Development
+2020-03-18,US,99.95,total postings,Software Development
+2020-03-18,US,102,new postings,Software Development
+2020-03-19,US,99.67,total postings,Software Development
+2020-03-19,US,100.23,new postings,Software Development
+2020-03-20,US,99.32,total postings,Software Development
+2020-03-20,US,97.8,new postings,Software Development
+2020-03-21,US,98.72,total postings,Software Development
+2020-03-21,US,94.84,new postings,Software Development
+2020-03-22,US,98.2,total postings,Software Development
+2020-03-22,US,91.8,new postings,Software Development
+2020-03-23,US,97.53,total postings,Software Development
+2020-03-23,US,88.13,new postings,Software Development
+2020-03-24,US,97.03,total postings,Software Development
+2020-03-24,US,86.99,new postings,Software Development
+2020-03-25,US,96.35,total postings,Software Development
+2020-03-25,US,84.8,new postings,Software Development
+2020-03-26,US,95.35,total postings,Software Development
+2020-03-26,US,82.26,new postings,Software Development
+2020-03-27,US,93.93,total postings,Software Development
+2020-03-27,US,79.43,new postings,Software Development
+2020-03-28,US,92.59,total postings,Software Development
+2020-03-28,US,77.41,new postings,Software Development
+2020-03-29,US,91.1,total postings,Software Development
+2020-03-29,US,75.51,new postings,Software Development
+2020-03-30,US,89.73,total postings,Software Development
+2020-03-30,US,74.09,new postings,Software Development
+2020-03-31,US,88.22,total postings,Software Development
+2020-03-31,US,71.1,new postings,Software Development

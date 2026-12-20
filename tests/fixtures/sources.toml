@@ -1,0 +1,26 @@
+# Same shape as config/sources.toml, trimmed to the 2 fixture countries.
+user_agent = "ai-labor-signal-tests/0 (no network)"
+
+[[sources]]
+name = "ai_share"
+repo = "hiring-lab/ai-tracker"
+branch = "main"
+path = "AI_posting.csv"
+license = "CC-BY-4.0"
+countries = []
+
+[[sources]]
+name = "postings_index"
+repo = "hiring-lab/data"
+branch = "master"
+path = "{country}/aggregate_job_postings_{country}.csv"
+license = "CC-BY-4.0"
+countries = ["US", "GB"]
+
+[[sources]]
+name = "sector_index"
+repo = "hiring-lab/data"
+branch = "master"
+path = "{country}/job_postings_by_sector_{country}.csv"
+license = "CC-BY-4.0"
+countries = ["US", "GB"]
