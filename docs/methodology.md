@@ -61,3 +61,35 @@ For charts over time, the same year-over-year split is computed for every day wi
 - **Seasonal-treatment assumption:** if the share turns out to be seasonally adjusted, year-over-year windows still cancel most of the mismatch.
 - **Keyword drift:** if Indeed's AI keyword list changes, the numerator changes with it. This is a definition change, not demand. Canada's rise to ~20% is a candidate to watch.
 - **Revisions to the total index** aren't in the range yet: only one version of each index file is snapshotted. Future refreshes add history.
+
+---
+
+# Tier 2 (P5): trend breaks, convergence and rank stability
+
+Settings are in `config/analysis.toml` → `[breaks]`, `[convergence]`, `[ranks]`. They were fixed and committed before any of these results were computed.
+
+## 9. Trend breaks
+**Question:** when did each country's AI-share trend change, and does ChatGPT's release (2022-11-30) fall inside the uncertainty interval? Descriptive only.
+
+- **Data:** the AI share on every 7th day. Because Indeed's series is a 7-day trailing average, these are non-overlapping weekly averages. We use ln(share), so slopes read as growth rates.
+- **Sample:** from 2021-01-01, which keeps the 2020 COVID collapse and rebound (a different regime) out of the trend. A 2019 start is reported as a sensitivity check.
+- **Model:** a continuous piecewise-linear trend with one change in slope (a hinge) at date τ, plus one annual sine/cosine pair for seasonality:
+
+  ln s_t = a + b·t + c·max(t − τ, 0) + d₁·sin(2πt) + d₂·cos(2πt),  with t in years.
+
+  b is the growth rate before τ, b + c after; both are reported in log points per year.
+- **Estimate:** τ̂ minimizes the sum of squared residuals over all weekly candidates, excluding the first and last 15% of the sample.
+- **Uncertainty:** a moving-block bootstrap. Residuals from the fitted model are resampled in 13-week blocks, which preserves their autocorrelation, and added back to the fit. τ and the slopes are re-estimated 999 times; the 5th–95th percentiles form 90% intervals. The seed is fixed, so results reproduce exactly.
+- **Reading it:** if the interval for the slope change c includes zero, there is no clear break. A single hinge is a summary, not a claim that the trend changed only once.
+
+Analogy: lay a bent ruler along the series and slide the bend left and right until it fits best. Then shake the data many times in quarter-sized chunks and see how far the bend wanders.
+
+## 10. Convergence
+- **Sigma convergence:** the cross-country standard deviation of ln(share) each week. Falling means the countries' shares are getting more similar in relative terms.
+- **Beta convergence:** the OLS slope of growth in ln(share) since the reference date (28-day endpoints) on the starting ln(share). A negative slope means low-share countries grew faster.
+- **Ranges:** with 9 countries, conventional standard errors mean little. Ranges are leave-one-country-out: the min and max after dropping each country in turn. This shows whether one country drives the result (Canada is the obvious candidate).
+
+## 11. Rank stability
+- Countries are ranked by AI share (28-day geometric mean) on 2019-12-31, 2022-11-30 and the latest date.
+- Agreement between two rankings is Kendall's tau-b (1 = identical order, 0 = unrelated).
+- **Statistical ties:** at the latest date, two countries count as tied when the gap between their ln(share) is smaller than the sum of their revision allowances (§6). Indeed's next revision could plausibly swap them.

@@ -42,3 +42,32 @@ ai_share_alert_pp = 0.25
 index_noise_floor_points = 0.005
 index_alert_points = 3.0
 min_age_days = 60
+
+# ---------------------------------------------------------------------------------------------
+# Tier 2 (P5). Fixed 2026-12-20, BEFORE any trend-break, convergence or rank result was computed.
+
+[breaks]
+# Model per country: ln(share) = a + b*t + c*max(t - tau, 0) + annual sine/cosine terms,
+# t in years, weekly points (every 7th day of the 7-day trailing average = non-overlapping weeks).
+# tau = least-squares break date. Descriptive only.
+sample_start = "2021-01-01"            # keep the 2020 COVID shock out of the trend
+sensitivity_sample_starts = ["2019-01-01"]
+frequency_days = 7
+trim = 0.15                            # no breaks in the first or last 15% of the sample
+seasonal_harmonics = 1
+bootstrap_draws = 999                  # moving-block bootstrap of residuals
+block_weeks = 13                       # one quarter, to keep autocorrelation inside blocks
+interval = 0.90
+seed = 20221130
+
+[convergence]
+# Sigma: cross-country standard deviation of ln(share) each week (falling = converging).
+# Beta: OLS slope of growth in ln(share) since the reference date on its starting level
+# (negative = low-share countries catching up). n = 9, so ranges are leave-one-country-out.
+anchor_dates = ["2019-12-31", "2022-11-30"]   # plus the latest date
+
+[ranks]
+# Ranks by AI share (28-day geometric mean) at each anchor, Kendall's tau-b between anchors.
+# Two countries are a statistical tie when their ln-share gap at the latest date is smaller
+# than the sum of their revision allowances (P2).
+anchor_dates = ["2019-12-31", "2022-11-30"]   # plus the latest date

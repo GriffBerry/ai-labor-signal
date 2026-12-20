@@ -18,6 +18,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes to ana
 - P3: deterministic headline, findings and data-health text (`report.py`); README memo blocks filled by `ai-labor-signal report`; static site (overview, decomposition, countries, method & limits) with table views, built by `ai-labor-signal site`; Pages deploy workflow.
 - P2: decomposition chart (Vega-Lite spec + static SVG), `docs/methodology.md`, and `make analyze` in the pipeline.
 
+### Changed (Tier 2 settings)
+- 2026-12-20 `[breaks]`, `[convergence]`, `[ranks]` added and methodology §9–11 written, **before any P5 result was computed**.
+
 ### Fixed
 - P4: a reshaped upstream file crashed the revision diff (raw `KeyError`) before validation could report it. New files are now validated before diffing, and the diff raises a clear validation error on missing columns. Found by the new end-to-end test.
 
