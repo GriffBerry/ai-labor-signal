@@ -16,8 +16,10 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from ai_labor_signal.analyze import run_analysis
 from ai_labor_signal.build import BuildError, dbt_vars, run_dbt
 from ai_labor_signal.config import ConfigError, load_analysis, load_sources
+from ai_labor_signal.decompose import DecompositionError
 from ai_labor_signal.ingest import IngestError, Ingestor, client_from_env
 from ai_labor_signal.load import inputs_from_dir, inputs_from_manifest, load_duckdb, validate_all
 from ai_labor_signal.pipeline import record_revisions
@@ -51,6 +53,8 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("load", parents=[common], help="validate and load into DuckDB")
     sub.add_parser("build", parents=[common], help="dbt build")
     sub.add_parser("docs", parents=[common], help="dbt docs generate")
+    p = sub.add_parser("analyze", parents=[common], help="decomposition + chart")
+    p.add_argument("--out", type=Path, default=Path("data/outputs"))
     return parser
 
 
@@ -75,7 +79,11 @@ def run(args: argparse.Namespace) -> int:
             ing = Ingestor(cfg, args.data_dir, client)
             if args.command == "fetch":
                 paths = ing.fetch_latest()
-                print(f"{len(paths)} snapshot(s) present and verified")
+                history = ing.fetch_history("ai_share")
+                print(
+                    f"{len(paths)} snapshot(s) present and verified "
+                    f"(+ {history} AI-share release(s) for revision ranges)"
+                )
                 return 0
             changed = (
                 ing.refresh()
@@ -105,6 +113,11 @@ def run(args: argparse.Namespace) -> int:
             print("loaded " + ", ".join(f"raw.{k}={v:,}" for k, v in counts.items()))
         return 0
 
+    if args.command == "analyze":
+        out = run_analysis(args.db, args.data_dir, analysis, args.out)
+        print(f"wrote {out.summary}, {out.daily}, {out.chart_svg}")
+        return 0
+
     variables = dbt_vars(cfg, analysis)
     if args.command == "build":
         run_dbt(["build"], args.dbt_dir, args.db, variables)
@@ -117,6 +130,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         return run(args)
-    except (ConfigError, IngestError, ValidationError, BuildError) as exc:
+    except (ConfigError, IngestError, ValidationError, BuildError, DecompositionError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return EXIT_ERROR

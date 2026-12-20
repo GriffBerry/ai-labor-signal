@@ -296,6 +296,13 @@ class Ingestor:
         append_manifest(self.manifest_path, new_rows)
         return changed
 
+    def fetch_history(self, source: str) -> int:
+        """Make sure every manifest version of one source is local (revision ranges need them)."""
+        rows = [r for r in read_manifest(self.manifest_path) if r.source == source]
+        for r in rows:
+            self.ensure_local(r)
+        return len(rows)
+
     def fetch_latest(self) -> dict[str, Path]:
         """Rebuild local inputs from the committed manifest only (no 'latest' lookup).
 

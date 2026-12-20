@@ -19,6 +19,7 @@ build/
 # data/manifest.csv and data/revision_log.csv ARE committed.
 data/snapshots/
 data/reports/
+data/outputs/
 data/*.duckdb
 data/*.duckdb.wal
 
