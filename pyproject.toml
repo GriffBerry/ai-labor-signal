@@ -5,7 +5,13 @@ description = "Is the rising AI share of job postings AI demand, or a shrinking 
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "dbt-duckdb>=1.12.0",
+    "duckdb>=2.0.1",
+    "httpx>=0.29.0",
+    "pandas>=3.1.2",
+    "pandera>=0.37.1",
+]
 
 [project.scripts]
 ai-labor-signal = "ai_labor_signal.cli:main"
@@ -17,6 +23,7 @@ dev = [
     "pytest>=8.3",
     "pytest-cov>=6.0",
     "pre-commit>=4.0",
+    "pandas-stubs>=3.1.2.261202",
 ]
 
 [build-system]
@@ -41,6 +48,7 @@ files = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-q --strict-markers --cov=ai_labor_signal --cov-report=term-missing"
 
 [tool.coverage.report]
