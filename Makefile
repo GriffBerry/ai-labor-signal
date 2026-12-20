@@ -1,9 +1,16 @@
-# One command rebuilds everything: `make all`.
-# P0: tooling only. Later phases add ingest, validate, build, analyze and site targets to `all`.
+# One command rebuilds everything from a fresh clone: `make all`.
+#   all      install, lint/type/test, then rebuild the warehouse from the versions pinned in
+#            data/manifest.csv (reproducible: same inputs every time)
+#   refresh  pull the LATEST upstream versions, record revisions, rebuild
+#   fixtures load + dbt build on committed test fixtures (no network; what CI runs)
 
-.PHONY: all setup lint format typecheck test check clean
+CLI := uv run ai-labor-signal
+FIXTURE_ARGS := --sources tests/fixtures/sources.toml --input-dir tests/fixtures/upstream \
+                --data-dir build/fixtures --db build/fixtures/warehouse.duckdb
 
-all: setup check
+.PHONY: all setup lint format typecheck test check pipeline fetch load build refresh fixtures docs clean
+
+all: setup check pipeline
 
 setup:
 	uv sync --frozen
@@ -24,5 +31,30 @@ test:
 
 check: lint typecheck test
 
+pipeline: fetch load build
+
+fetch:
+	$(CLI) fetch
+
+load:
+	$(CLI) load
+
+build:
+	$(CLI) build
+
+refresh:
+	$(CLI) refresh
+	$(CLI) load
+	$(CLI) build
+
+fixtures:
+	$(CLI) load $(FIXTURE_ARGS)
+	$(CLI) build $(FIXTURE_ARGS)
+
+docs:
+	$(CLI) docs
+
 clean:
-	rm -rf .venv .mypy_cache .ruff_cache .pytest_cache .coverage data/snapshots data/*.duckdb
+	rm -rf .venv .mypy_cache .ruff_cache .pytest_cache .coverage build dbt/target dbt/logs \
+	       data/reports data/*.duckdb
+	chmod -R u+w data/snapshots 2>/dev/null; rm -rf data/snapshots

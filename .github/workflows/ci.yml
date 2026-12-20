@@ -15,6 +15,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      DO_NOT_TRACK: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -30,3 +32,5 @@ jobs:
         run: uv run mypy
       - name: Tests (no network; fixtures only)
         run: uv run pytest
+      - name: dbt build on committed fixtures
+        run: make fixtures

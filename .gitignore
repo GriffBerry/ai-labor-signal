@@ -16,8 +16,9 @@ build/
 .env
 
 # Data: raw snapshots and the warehouse are rebuilt by `make all` (see ADR-0002).
-# data/manifest.csv IS committed.
+# data/manifest.csv and data/revision_log.csv ARE committed.
 data/snapshots/
+data/reports/
 data/*.duckdb
 data/*.duckdb.wal
 
