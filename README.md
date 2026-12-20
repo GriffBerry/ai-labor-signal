@@ -1,6 +1,6 @@
 # ai-labor-signal
 
-[![CI](https://github.com/YOUR-USERNAME/ai-labor-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USERNAME/ai-labor-signal/actions/workflows/ci.yml)
+[![CI](https://github.com/GriffBerry/ai-labor-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/GriffBerry/ai-labor-signal/actions/workflows/ci.yml)
 
 **Is the rising AI share of job postings employers wanting more AI work, or the rest of the job market shrinking?** Indeed publishes the share of postings that mention AI. A share has two moving parts, and tech hiring fell sharply from 2022, so this project splits each country's change into the two.
 
