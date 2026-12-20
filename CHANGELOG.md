@@ -20,6 +20,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes to ana
 
 ### Changed (Tier 2 settings)
 - 2026-12-20 `[breaks]`, `[convergence]`, `[ranks]` added and methodology §9–11 written, **before any P5 result was computed**.
+- 2026-12-20 **Break reporting changed after a synthetic validation, still before any real P5 result.** Tests on series with known answers showed the planned bootstrap intervals and significance rule are badly overconfident: false breaks in 24/30 no-break series, and 90% date intervals covering the truth 17/30 times. Bootstrap settings moved to `[breaks.validation]` (used only by the study), `[growth]` added for before/after-ChatGPT growth over pre-set windows, and methodology §9 rewritten. Decided by Griff from options.
 
 ### Fixed
 - P4: a reshaped upstream file crashed the revision diff (raw `KeyError`) before validation could report it. New files are now validated before diffing, and the diff raises a clear validation error on missing columns. Found by the new end-to-end test.

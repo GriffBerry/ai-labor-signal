@@ -49,16 +49,35 @@ min_age_days = 60
 [breaks]
 # Model per country: ln(share) = a + b*t + c*max(t - tau, 0) + annual sine/cosine terms,
 # t in years, weekly points (every 7th day of the 7-day trailing average = non-overlapping weeks).
-# tau = least-squares break date. Descriptive only.
+# tau = least-squares break date, reported ONLY as "when growth bent most" (no interval, no
+# significance): the 2026-12-20 synthetic validation showed both are unreliable here.
 sample_start = "2021-01-01"            # keep the 2020 COVID shock out of the trend
 sensitivity_sample_starts = ["2019-01-01"]
 frequency_days = 7
 trim = 0.15                            # no breaks in the first or last 15% of the sample
 seasonal_harmonics = 1
-bootstrap_draws = 999                  # moving-block bootstrap of residuals
-block_weeks = 13                       # one quarter, to keep autocorrelation inside blocks
+
+[breaks.validation]
+# Synthetic study of the break method (docs/validation/). Series with known answers:
+# ln(share) hinge + annual season + AR(1) daily noise. Bootstrap settings below are the ones
+# originally planned for intervals; the study measures how they behave.
+seeds = 100
+bootstrap_draws = 199
+block_weeks = 13
 interval = 0.90
 seed = 20221130
+noise_sd = 0.03
+noise_ar_daily = 0.995
+true_break = "2023-06-01"
+slopes_no_break = [0.20, 0.20]          # ln points per year, before and after
+slopes_break = [0.05, 0.60]
+
+[growth]
+# Growth in ln(share) per year before vs. after the reference date, over windows of k x 364
+# days on each side (same weekday, same season). Endpoints are mean ln(share) over trailing
+# windows (P2 endpoint sensitivity). Point: k = 2, 28-day endpoints. Range: all combinations.
+years = [1, 2]
+point_years = 2
 
 [convergence]
 # Sigma: cross-country standard deviation of ln(share) each week (falling = converging).

@@ -68,21 +68,36 @@ For charts over time, the same year-over-year split is computed for every day wi
 
 Settings are in `config/analysis.toml` → `[breaks]`, `[convergence]`, `[ranks]`. They were fixed and committed before any of these results were computed.
 
-## 9. Trend breaks
-**Question:** when did each country's AI-share trend change, and does ChatGPT's release (2022-11-30) fall inside the uncertainty interval? Descriptive only.
+## 9. Trend breaks and growth before vs. after ChatGPT
+**Question:** when did each country's AI-share trend change, and how did growth compare before and after ChatGPT's release (2022-11-30)? Descriptive only.
 
-- **Data:** the AI share on every 7th day. Because Indeed's series is a 7-day trailing average, these are non-overlapping weekly averages. We use ln(share), so slopes read as growth rates.
-- **Sample:** from 2021-01-01, which keeps the 2020 COVID collapse and rebound (a different regime) out of the trend. A 2019 start is reported as a sensitivity check.
-- **Model:** a continuous piecewise-linear trend with one change in slope (a hinge) at date τ, plus one annual sine/cosine pair for seasonality:
+### 9a. Break date: "when growth bent most"
+- **Data:** the AI share on every 7th day. Because Indeed's series is a 7-day trailing average, these are non-overlapping weekly averages. We use ln(share).
+- **Sample:** from 2021-01-01, to keep the 2020 COVID collapse and rebound out of the trend. A 2019 start is reported as a sensitivity check.
+- **Model:** a continuous piecewise-linear trend with one change in slope (a hinge) at τ, plus one annual sine/cosine pair:
 
   ln s_t = a + b·t + c·max(t − τ, 0) + d₁·sin(2πt) + d₂·cos(2πt),  with t in years.
 
-  b is the growth rate before τ, b + c after; both are reported in log points per year.
-- **Estimate:** τ̂ minimizes the sum of squared residuals over all weekly candidates, excluding the first and last 15% of the sample.
-- **Uncertainty:** a moving-block bootstrap. Residuals from the fitted model are resampled in 13-week blocks, which preserves their autocorrelation, and added back to the fit. τ and the slopes are re-estimated 999 times; the 5th–95th percentiles form 90% intervals. The seed is fixed, so results reproduce exactly.
-- **Reading it:** if the interval for the slope change c includes zero, there is no clear break. A single hinge is a summary, not a claim that the trend changed only once.
+  τ̂ minimizes the sum of squared residuals over weekly candidates, excluding the first and last 15% of the sample.
+- **What we report:** τ̂ alone, read as "the date growth bent most", with the accuracy measured in §9c. **We don't report a confidence interval or a significance test for τ**, because §9c shows both are unreliable on data like this.
 
-Analogy: lay a bent ruler along the series and slide the bend left and right until it fits best. Then shake the data many times in quarter-sized chunks and see how far the bend wanders.
+### 9b. Growth before vs. after (the uncertainty-bearing comparison)
+- Growth per year in ln(share) over k × 364 days before the reference date and k × 364 days after it, for k ∈ {1, 2}. Both windows touch the reference date and are seasonally matched.
+- Endpoints are mean ln(share) over trailing 14-, 28- and 56-day windows, as in §4 and §6.
+- **Point:** k = 2 with 28-day endpoints. **Range:** min and max across all six combinations, for growth before, growth after and the change (after − before).
+- These windows end in late 2023 and late 2024, data that Indeed rarely revises any more, so no revision allowance is added.
+
+### 9c. We checked the method on data with known answers
+This study was run **before** any real P5 result was computed. Its code, `src/ai_labor_signal/validation.py`, is tested and rerun by `make validate-method`, and it writes `docs/validation/break_method.json`.
+
+- **Synthetic series:** a hinge in ln(share), an annual season and persistent daily AR(1) noise, over 2019–2026. One set has **no break** (slope 0.20 → 0.20); the other has **a break** (0.05 → 0.60 on 2023-06-01). There are 100 series of each.
+- **The planned bootstrap** (moving blocks of 13 weeks, 199 draws, 90% intervals) declared a break whenever its slope-change interval excluded zero. Exploratory runs on 30 series each found:
+  - "breaks" in 24 of 30 no-break series, where a 10% error rate would mean ~3
+  - break-date intervals covering the true date in only 17 of 30 break series, where a 90% interval should cover ~27
+  - 26- and 52-week blocks, and a bootstrap test under a no-break null, still flagged 13–22 of 30
+- **The cause:** with about 300 weekly points and noise that wanders for months, a bent trend and drifting noise look alike. A residual bootstrap reproduces the fitted bend instead of testing it.
+- **What does hold up:** the point estimate τ̂ (its typical error is in the study output).
+- **Hence the reporting rule:** break dates without intervals, plus the windowed growth comparison in §9b.
 
 ## 10. Convergence
 - **Sigma convergence:** the cross-country standard deviation of ln(share) each week. Falling means the countries' shares are getting more similar in relative terms.
