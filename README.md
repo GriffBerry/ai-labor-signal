@@ -2,40 +2,56 @@
 
 [![CI](https://github.com/YOUR-USERNAME/ai-labor-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USERNAME/ai-labor-signal/actions/workflows/ci.yml)
 
-> **Status: in progress (phases P1–P2 of Tier 1 done: pipeline and decomposition).** Findings go into this memo in P3. This memo fills in as the analysis lands. Every number here will trace to a tested function or dbt model.
+**Is the rising AI share of job postings employers wanting more AI work, or the rest of the job market shrinking?** Indeed publishes the share of postings that mention AI. A share has two moving parts, and tech hiring fell sharply from 2022, so this project splits each country's change into the two.
 
-**The question.** Indeed's AI share of job postings has risen across rich economies. A share has two moving parts: AI postings (the numerator) and all postings (the denominator). Tech hiring fell sharply from 2022, so a rising share could mean employers want more AI work, or just that everything else shrank. This project splits each country's change in AI share into those two effects.
+**Site:** <https://griffberry.github.io/ai-labor-signal/>
+
+<!-- report:status -->
+> Data through **2026-11-30** · last refreshed 2026-12-20 · Data checks passed (16/16 files). Latest AI-share release (2026-12-16) revised 3,998 values; 830 values older than 60 days moved by more than 0.25 pp.
+<!-- /report:status -->
 
 ## 1. The answer
-*Pending (phase P2).*
+<!-- report:answer -->
+**Since ChatGPT's release, the AI share of Indeed job postings has risen in all 9 countries tracked. In 3 of them (France, Italy, and the Netherlands), a shrinking job market explains at least half of that rise; in the United States it explains about 25%.**
+<!-- /report:answer -->
 
 ## 2. One chart
-*Pending (phase P2).*
+![Decomposition of the change in the AI share of Indeed job postings, by country: AI postings (numerator) vs. all postings (denominator), year over year and since ChatGPT](docs/img/decomposition.svg)
 
 ## 3. Three findings, each with a range
-*Pending (phase P2).*
+<!-- report:findings -->
+1. Over the past year (to 2026-11-30), growth in AI postings did more than the job market to move the AI share in all 9 countries. In the United States, implied AI postings changed by +68 log points (range +58 to +79).
+2. The job market shrank most in the United Kingdom: all postings fell 52% between 2022-12-05 and 2026-11-30, which explains about 48% of the rise in its AI share (range 46% to 52%).
+3. In Italy, the data can't tell whether AI postings grew at all since ChatGPT's release: the range runs from −6 to +18 log points.
+<!-- /report:findings -->
+
+Values are log points (100 × change in the natural log). Ranges span 14-, 28- and 56-day smoothing, widened by the largest revision Indeed has made to a release's final month ([methodology](docs/methodology.md)).
 
 ## 4. What this can't tell you
 - **It's Indeed postings, not jobs or hires.** Postings are a demand signal from one job site.
 - **"AI" includes data-science terms.** Hiring Lab counts postings with keywords such as "Machine Learning", "Data Science" and "Artificial Intelligence", so the metric mixes AI roles with data roles.
 - **No causal claims.** Timing that lines up with ChatGPT's release (Nov 30, 2022) is described, not attributed.
+- **AI postings are implied, not counted.** Indeed doesn't publish them. The split assumes the share's denominator is the same set of postings as Hiring Lab's "total postings" index, which public files can't confirm. See [docs/recon.md](docs/recon.md).
+- **Keyword definitions can drift.** If Indeed changes which keywords count as AI, the numerator moves with no change in demand. Canada's share has risen far faster than any other country's, and we can't rule this out there.
 - **Generative AI can't be separated out.** Hiring Lab removed its GenAI series in Aug 2025 (last data: June 28, 2025).
-- **One untested assumption:** the share's denominator is the same posting universe as Hiring Lab's "total postings" index. Public files can't confirm it. See [docs/recon.md](docs/recon.md).
-- **Numbers get revised.** Hiring Lab revises recent months in most releases, sometimes by about 1 percentage point. "Live" means refreshed when Indeed publishes (roughly monthly for the AI share), not real-time.
+- **Numbers get revised.** Hiring Lab revises recent months in most releases, sometimes by more than a percentage point. "Live" means refreshed when Indeed publishes (about monthly for the AI share), not real-time.
 
 ## 5. How it works
 ```
-ingest -> immutable snapshots -> validate -> transform (staging -> marts) -> analysis -> static site
-                                    |
-                          revision detection
+GitHub API (latest commit per file)
+   -> download pinned to that commit -> immutable snapshot + sha256 (data/manifest.csv)
+   -> validate (pandera; fails loudly) -> revision diff vs. previous release (data/revision_log.csv)
+   -> DuckDB raw -> dbt staging -> intermediate -> marts (39 dbt tests)
+   -> decomposition in Python (exact log split, ranges) -> templated text + charts
+   -> README blocks + static site (GitHub Pages)
 ```
-The data are small: ~26k rows of AI share, ~45k rows of country indexes, and ~1.4M rows of sector indexes, of which only 2 sectors are used. That's under 100 MB in all, so the stack is DuckDB and Python on a laptop. No orchestrator or cloud warehouse. See [ADR-0001](docs/decisions/0001-scope-and-stack.md).
+The data are small: ~26k rows of AI share, ~45k rows of country indexes, and ~1.4M rows of sector indexes, of which only 2 sectors are used. That's under 100 MB in all, so the stack is DuckDB and Python on a laptop, with no orchestrator or cloud warehouse ([ADR-0001](docs/decisions/0001-scope-and-stack.md)). Every number in this README is written by `ai-labor-signal report` from tested code. The headline and findings come from fixed templates, never from a language model.
 
 ## 6. Run it
 ```bash
 make all
 ```
-Requires [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 and every dependency from `uv.lock`. `make all` runs lint, types and tests, then rebuilds the warehouse from the exact upstream versions pinned in [`data/manifest.csv`](data/manifest.csv), so the same inputs come back every time. `make refresh` pulls the latest releases instead. Data definitions: [docs/data-dictionary.md](docs/data-dictionary.md).
+Requires [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 and every dependency from `uv.lock`. `make all` runs lint, types and tests, then rebuilds everything from the exact upstream versions pinned in [`data/manifest.csv`](data/manifest.csv): the warehouse, the analysis, this README's numbers and the site (in `build/site/`). The same inputs come back every time. `make refresh` pulls the latest releases instead. Data definitions: [docs/data-dictionary.md](docs/data-dictionary.md).
 
 ## 7. Key decisions
 | ADR | Decision |

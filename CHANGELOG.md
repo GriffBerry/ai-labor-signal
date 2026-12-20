@@ -13,6 +13,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes to ana
 - P1: DuckDB raw load and dbt-duckdb models (staging, intermediate, marts) with 39 tests; fixtures from pinned upstream files; CI runs dbt on fixtures.
 - P1: `docs/data-dictionary.md`.
 - P2: `decompose.py`: implied AI postings index, an exact log split of the AI-share change into numerator and denominator effects (year over year and since ChatGPT), ranges from smoothing sensitivity plus an observed revision allowance, and a daily year-over-year series. Tested on synthetic data with known answers.
+- P3: deterministic headline, findings and data-health text (`report.py`); README memo blocks filled by `ai-labor-signal report`; static site (overview, decomposition, countries, method & limits) with table views, built by `ai-labor-signal site`; Pages deploy workflow.
 - P2: decomposition chart (Vega-Lite spec + static SVG), `docs/methodology.md`, and `make analyze` in the pipeline.
 
 ### Changed (settings, with reasons)
@@ -21,6 +22,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes to ana
 - 2026-12-20 Sector validation: the 0–1000 range check now applies to focus sectors only. Hiring Lab publishes small negative values for some non-focus sectors in spring 2020 (docs/recon.md). Chosen by Griff from options after validation failed.
 
 - 2026-12-20 `[ranges] revision_statistic = "max"` added and the since-reference anchoring rule documented, both **before any decomposition result was computed**. They pin down how ADR-0003's "spread across revision vintages" is measured.
+
+- 2026-12-20 Presentation (not analysis) rules, set after seeing the P2 results: the headline names the United States as its focus country; finding 2 reports the country whose overall market shrank most (it first picked the largest market share of the rise, which repeated finding 3's country). Small multiples on the countries page share one y-scale.
 
 ### Decisions
 - GenAI vs. classic AI stretch dropped: upstream removed `GenAI_posting.csv` on 2025-08-15.
