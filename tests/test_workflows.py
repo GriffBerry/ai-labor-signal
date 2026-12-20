@@ -53,3 +53,10 @@ def test_pages_is_callable_and_checks_readme() -> None:
     assert "workflow_call" in wf[True]
     s = steps(wf, "build")
     assert s["README numbers match the code"]["run"] == "git diff --exit-code README.md"
+
+
+def test_release_step_runs_only_after_a_commit() -> None:
+    step = steps(load("refresh.yml"), "refresh")[
+        "Attach new snapshots to a GitHub Release (ADR-0002)"
+    ]
+    assert step["if"] == "steps.commit.outputs.committed == 'true'"

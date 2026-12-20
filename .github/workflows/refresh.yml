@@ -73,6 +73,16 @@ jobs:
           git push origin HEAD:main
           echo "committed=true" >> "$GITHUB_OUTPUT"
 
+      - name: Attach new snapshots to a GitHub Release (ADR-0002)
+        if: steps.commit.outputs.committed == 'true'
+        run: |
+          uv run ai-labor-signal release-assets
+          if ls build/release/*.csv > /dev/null 2>&1; then
+            day="$(date -u +%F)"
+            gh release create "data-${day}-${GITHUB_RUN_ID}" build/release/*.csv \
+              --title "Data snapshot ${day}" --notes-file build/release/NOTES.md
+          fi
+
       - name: Open or update an issue
         if: steps.outcome.outputs.status == 'alert' || steps.outcome.outputs.status == 'failed'
         run: |
