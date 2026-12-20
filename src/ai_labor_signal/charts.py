@@ -71,6 +71,8 @@ def decomposition_spec(summary: pd.DataFrame) -> dict[str, Any]:
         "type": "quantitative",
         "title": "Change, log points (100 × Δ ln)",  # noqa: RUF001 - intended symbol
         "axis": {"grid": True, "tickCount": 6},
+        # Pixel padding so markers at the domain edge are never clipped.
+        "scale": {"zero": True, "nice": True, "padding": 14},
     }
     bars = {"filter": f"datum.component != '{TOTAL}'"}
     return {
@@ -101,7 +103,7 @@ def decomposition_spec(summary: pd.DataFrame) -> dict[str, Any]:
         },
         "spec": {
             "width": 320,
-            "height": {"step": 34},
+            "height": 46 * len({r["country"] for r in rows}),
             "layer": [
                 {
                     "transform": [bars],

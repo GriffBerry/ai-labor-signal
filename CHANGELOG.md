@@ -12,6 +12,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Changes to ana
 - P1: pandera validation for all 16 files; revision diff and committed `data/revision_log.csv`.
 - P1: DuckDB raw load and dbt-duckdb models (staging, intermediate, marts) with 39 tests; fixtures from pinned upstream files; CI runs dbt on fixtures.
 - P1: `docs/data-dictionary.md`.
+- P2: `decompose.py`: implied AI postings index, an exact log split of the AI-share change into numerator and denominator effects (year over year and since ChatGPT), ranges from smoothing sensitivity plus an observed revision allowance, and a daily year-over-year series. Tested on synthetic data with known answers.
+- P2: decomposition chart (Vega-Lite spec + static SVG), `docs/methodology.md`, and `make analyze` in the pipeline.
 
 ### Changed (settings, with reasons)
 - 2026-12-20 `revisions.index_noise_floor_points = 0.005` added: indexes are published to 2 decimals. New key; no existing setting changed.

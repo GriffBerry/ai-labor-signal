@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/YOUR-USERNAME/ai-labor-signal/actions/workflows/ci.yml/badge.svg)](https://github.com/YOUR-USERNAME/ai-labor-signal/actions/workflows/ci.yml)
 
-> **Status: in progress (phase P1 of Tier 1 done: pipeline).** No findings are published yet. This memo fills in as the analysis lands. Every number here will trace to a tested function or dbt model.
+> **Status: in progress (phases P1–P2 of Tier 1 done: pipeline and decomposition).** Findings go into this memo in P3. This memo fills in as the analysis lands. Every number here will trace to a tested function or dbt model.
 
 **The question.** Indeed's AI share of job postings has risen across rich economies. A share has two moving parts: AI postings (the numerator) and all postings (the denominator). Tech hiring fell sharply from 2022, so a rising share could mean employers want more AI work, or just that everything else shrank. This project splits each country's change in AI share into those two effects.
 
